@@ -8,7 +8,7 @@
 
 A small Windows tray widget that switches the default audio output to headphones when a game starts and, after the game closes, asks in the top-right corner which device to switch to. The user interface is available in English and Turkish.
 
-> **Status:** version 0.2.0 is the first public release. The installer and the portable ZIP are built by this repository's release workflow on GitHub, with SHA-256 checksums and a signed build provenance attestation (see [Verifying a download](docs/installation.md#verifying-a-download)). The files are not code-signed.
+> **Status:** first public release series (0.2.x). The installer and the portable ZIP are built by this repository's release workflow on GitHub, with SHA-256 checksums and a signed build provenance attestation (see [Verifying a download](docs/installation.md#verifying-a-download)). The files are not code-signed.
 
 Contents: [Purpose](#purpose) | [Tested system](#tested-system) | [How it works](#how-it-works) | [Installation](#installation) | [Configuration](#configuration) | [Usage](#usage) | [Game detection](#game-detection) | [Testing](#testing) | [Building from source](#building-from-source) | [Documentation](#documentation) | [Contributing](#contributing) | [Security](#security) | [Privacy](#privacy) | [Acknowledgements](#acknowledgements) | [License](#license)
 

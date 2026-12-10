@@ -7,19 +7,17 @@
     </linearGradient>
   </defs>
   <rect x="0" y="0" width="256" height="256" rx="56" ry="56" fill="url(#bg)"/>
-  <!-- headphones (left): headband arc centre (76,108), radius 40 -->
-  <path d="M36 108 A40 40 0 0 1 116 108" fill="none" stroke="#FFFFFF" stroke-width="13" stroke-linecap="round"/>
-  <rect x="24" y="100" width="24" height="42" rx="10" ry="10" fill="#FFFFFF"/>
-  <rect x="104" y="100" width="24" height="42" rx="10" ry="10" fill="#FFFFFF"/>
-  <!-- speaker (right) -->
-  <path d="M150 88 H166 L190 66 V142 L166 120 H150 Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="8" stroke-linejoin="round"/>
-  <g fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round">
-    <path d="M204.3 91.7 A16 16 0 0 1 204.3 116.3"/>
-    <path d="M214.6 79.5 A32 32 0 0 1 214.6 128.5"/>
+  <!-- one row: headphones (left), two-way switch arrows (middle), speaker (right) -->
+  <path d="M30 128 A30 30 0 0 1 90 128" fill="none" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round"/>
+  <rect x="20" y="122" width="20" height="36" rx="8" ry="8" fill="#FFFFFF"/>
+  <rect x="80" y="122" width="20" height="36" rx="8" ry="8" fill="#FFFFFF"/>
+  <g fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M110 116 H150 M141 107 L150 116 L141 125"/>
+    <path d="M150 142 H110 M119 133 L110 142 L119 151"/>
   </g>
-  <!-- two-way switch arrows between the devices -->
-  <g fill="none" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M78 178 H178 M164 164 L178 178 L164 192"/>
-    <path d="M178 212 H78 M92 198 L78 212 L92 226"/>
+  <path d="M170 117 H181 L199 101 V155 L181 139 H170 Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="6" stroke-linejoin="round"/>
+  <g fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round">
+    <path d="M211.4 118.0 A13 13 0 0 1 211.4 138.0"/>
+    <path d="M219.7 108.1 A26 26 0 0 1 219.7 147.9"/>
   </g>
 </svg>
