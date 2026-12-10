@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Headphones with switch arrows">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Headphones and a speaker with switch arrows between them">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#2E9DFF"/>
@@ -7,14 +7,19 @@
     </linearGradient>
   </defs>
   <rect x="0" y="0" width="256" height="256" rx="56" ry="56" fill="url(#bg)"/>
-  <!-- headband: arc centre (128,140), radius 64 -->
-  <path d="M64 140 A64 64 0 0 1 192 140" fill="none" stroke="#FFFFFF" stroke-width="18" stroke-linecap="round"/>
-  <!-- ear cups -->
-  <rect x="46" y="130" width="36" height="60" rx="15" ry="15" fill="#FFFFFF"/>
-  <rect x="174" y="130" width="36" height="60" rx="15" ry="15" fill="#FFFFFF"/>
-  <!-- switch arrows between the cups -->
-  <g fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M100 148 H156 M144 138 L156 148 L144 158"/>
-    <path d="M156 174 H100 M112 164 L100 174 L112 184"/>
+  <!-- headphones (left): headband arc centre (76,108), radius 40 -->
+  <path d="M36 108 A40 40 0 0 1 116 108" fill="none" stroke="#FFFFFF" stroke-width="13" stroke-linecap="round"/>
+  <rect x="24" y="100" width="24" height="42" rx="10" ry="10" fill="#FFFFFF"/>
+  <rect x="104" y="100" width="24" height="42" rx="10" ry="10" fill="#FFFFFF"/>
+  <!-- speaker (right) -->
+  <path d="M150 88 H166 L190 66 V142 L166 120 H150 Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="8" stroke-linejoin="round"/>
+  <g fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round">
+    <path d="M204.3 91.7 A16 16 0 0 1 204.3 116.3"/>
+    <path d="M214.6 79.5 A32 32 0 0 1 214.6 128.5"/>
+  </g>
+  <!-- two-way switch arrows between the devices -->
+  <g fill="none" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M78 178 H178 M164 164 L178 178 L164 192"/>
+    <path d="M178 212 H78 M92 198 L78 212 L92 226"/>
   </g>
 </svg>

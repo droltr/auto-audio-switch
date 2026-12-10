@@ -15,6 +15,22 @@
    - **Start Menu:** Creates a shortcut under Start Menu programs (`AutoAudioSwitch`).
    - **Running instance:** Before copying files (and before uninstalling) the installer first asks a running copy to exit cleanly (`AutoAudioSwitch.exe --exit`), then force-closes any remaining `AutoAudioSwitch.exe` process of the current user by process name (`taskkill /f /im`), including a portable copy started from another folder. The installer also writes an `installed.marker` file next to the executable; with that marker present the app leaves the autostart choice to the installer instead of enabling it on first run. At the end of interactive setup it offers to launch the app (not offered in silent mode).
 
+## Verifying a download
+
+Release files are built by the release workflow of this repository on GitHub, not on a personal computer.
+
+- **Checksum:** each release has a `SHA256SUMS.txt` file. Compare it with the hash of your download:
+
+  ```powershell
+  Get-FileHash -Algorithm SHA256 .\AutoAudioSwitch-Setup-0.2.0.exe
+  ```
+
+- **Build provenance:** each file has a signed attestation that proves it was built from this repository by GitHub Actions. With the [GitHub CLI](https://cli.github.com/):
+
+  ```powershell
+  gh attestation verify .\AutoAudioSwitch-Setup-0.2.0.exe --repo droltr/auto-audio-switch
+  ```
+
 ### SmartScreen warning
 
 The setup executable is not code-signed. Windows Defender SmartScreen may display a "Windows protected your PC" prompt. Click **More info** and **Run anyway** if you want to proceed, and optionally verify the file's SHA-256 checksum against `SHA256SUMS.txt` from the release page.

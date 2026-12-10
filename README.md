@@ -8,7 +8,7 @@
 
 A small Windows tray widget that switches the default audio output to headphones when a game starts and, after the game closes, asks in the top-right corner which device to switch to. The user interface is available in English and Turkish.
 
-> **Status:** version 0.2.0 is the first public version. No release has been published yet, because the installer has not been tested on a clean PC. Until a release exists, build the program from source (see [Building from source](#building-from-source)).
+> **Status:** version 0.2.0 is the first public release. The installer and the portable ZIP are built by this repository's release workflow on GitHub, with SHA-256 checksums and a signed build provenance attestation (see [Verifying a download](docs/installation.md#verifying-a-download)). The files are not code-signed.
 
 Contents: [Purpose](#purpose) | [Tested system](#tested-system) | [How it works](#how-it-works) | [Installation](#installation) | [Configuration](#configuration) | [Usage](#usage) | [Game detection](#game-detection) | [Testing](#testing) | [Building from source](#building-from-source) | [Documentation](#documentation) | [Contributing](#contributing) | [Security](#security) | [Privacy](#privacy) | [Acknowledgements](#acknowledgements) | [License](#license)
 
@@ -161,7 +161,8 @@ Built-in exclusions ignore common non-game folders (`Steamworks Shared`, `Steam 
 
 ## Testing
 
-- **Automated unit tests:** 64 tests, all passing. The automated tests are not part of this repository (28 cover VDF parsing, Steam/Epic library parsing, game matching and settings clamping; 19 cover the switching state machine; 11 cover the autostart decisions; 6 cover the name migration).
+- **Automated unit tests:** 90 tests, all passing (VDF and library parsing, game matching, settings, the switching state machine, autostart decisions, name migration, localization, settings file watching). The automated tests are not part of this repository.
+- **Automated installer check:** the release workflow installs the setup executable silently on a clean GitHub Windows runner, checks the installed files and the autostart entry, uninstalls it and checks that both are gone.
 - **Verified by hand (2026-12-10, reference system):** four items. The tray icon appears; left-click toggles headphones and speakers; first run picks both devices by name and adds the autostart entry; closing a Steam game shows the prompt.
 - **Not tested:**
   - Windows 10
@@ -170,12 +171,11 @@ Built-in exclusions ignore common non-game folders (`Steamworks Shared`, `Steam 
   - Bluetooth headphones that disconnect and reconnect
   - Multiple monitors and mixed DPI scaling
   - Light theme on a live desktop (verified only in offscreen renders)
-  - The Inno Setup installer (`AutoAudioSwitch-Setup-0.2.0.exe`) on a clean PC
+  - The interactive installer wizard and an update over an existing installation (only silent install and uninstall are checked automatically)
   - Games protected by kernel anti-cheat
-  - Installer update, uninstall and silent-install switches (`/VERYSILENT`, `/MERGETASKS`)
+  - The `/MERGETASKS` silent-install switch
   - The portable ZIP
   - The autostart path refresh at startup on a live system (only the decision logic is unit tested)
-  - The release workflow (`.github/workflows/release.yml`) and `tools/build-installer.ps1` end to end
   - Tray menu items, settings reload and the include/exclude lists on a live desktop
   - Pause, the communications role switch and the prompt timeout on a live system
   - The tray menu's working-area position fix (`KeepMenuInWorkingArea`) on a live desktop

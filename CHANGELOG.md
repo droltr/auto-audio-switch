@@ -4,7 +4,10 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.2.0] - 2026-12-10
+
+First public release of AutoAudioSwitch.
+
 
 ### Added
 
@@ -15,10 +18,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Removed **Settings > Open settings file** and **Settings > Reload settings from file** from the tray menu. Menu changes were already saved at once; hand edits of `settings.json` are now picked up automatically (file watcher, about 500 ms debounce, no balloon, one log line). An invalid or half-typed file keeps the current settings.
 - The prompt's countdown sentence wraps to two lines when it is longer than the window.
 - README screenshots are now English.
+- Logo: headphones and a speaker with two-way arrows between them.
+- Release files are built by GitHub Actions with `SHA256SUMS.txt` and a build provenance attestation; the workflow smoke-tests the installer (silent install and uninstall).
 
-## [0.2.0] - Unreleased build
+Earlier notes for this version:
 
-First public version of AutoAudioSwitch.
 
 ### Added
 
