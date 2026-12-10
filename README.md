@@ -30,6 +30,17 @@ Reference system used for the hand verification on 2026-12-10 (see [Testing](#te
 
 ## How it works
 
+In short:
+
+1. AutoAudioSwitch sits in the notification area (next to the clock) and checks the running programs about once a second.
+2. A program counts as a game when its executable is inside a Steam, Epic Games or Xbox (`XboxGames`) library folder, or when you added it yourself from the tray menu.
+3. When a game starts, the app remembers the current output device and makes your headphones the Windows default output.
+4. The headphones stay active for as long as any game is running, also when the game is in the background or minimized.
+5. When the last game has closed (and stayed closed for a few seconds), a small window appears in the top-right corner and asks where the sound should play. It never takes keyboard focus, and it closes by itself after 30 seconds, leaving the headphones active.
+6. The tray icon shows a headphone or a speaker, depending on which device is active. A left click on it switches between the two at any time.
+
+Nothing runs as a Windows service and no administrator rights are needed. The details are in [docs/how-it-works.md](docs/how-it-works.md) (data flow, detection rules, the audio interface used) and [docs/usage.md](docs/usage.md) (every menu item and the prompt).
+
 The core state machine in `SwitchController` has three states (`Idle`, `InGame`, `Prompting`) and only changes the default audio device when a game starts or when you answer the prompt:
 
 ```mermaid
