@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Headphones with switch arrows">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2E9DFF"/>
+      <stop offset="1" stop-color="#0062BC"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="256" height="256" rx="56" ry="56" fill="url(#bg)"/>
+  <!-- headband: arc centre (128,140), radius 64 -->
+  <path d="M64 140 A64 64 0 0 1 192 140" fill="none" stroke="#FFFFFF" stroke-width="18" stroke-linecap="round"/>
+  <!-- ear cups -->
+  <rect x="46" y="130" width="36" height="60" rx="15" ry="15" fill="#FFFFFF"/>
+  <rect x="174" y="130" width="36" height="60" rx="15" ry="15" fill="#FFFFFF"/>
+  <!-- switch arrows between the cups -->
+  <g fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M100 148 H156 M144 138 L156 148 L144 158"/>
+    <path d="M156 174 H100 M112 164 L100 174 L112 184"/>
+  </g>
+</svg>

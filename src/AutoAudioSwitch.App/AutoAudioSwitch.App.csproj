@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>AutoAudioSwitch</AssemblyName>
+    <RootNamespace>AutoAudioSwitch.App</RootNamespace>
+    <Version>0.2.0</Version>
+    <Product>AutoAudioSwitch</Product>
+    <Copyright>Copyright (C) 2026 droltr</Copyright>
+    <PackageLicenseExpression>GPL-3.0-or-later</PackageLicenseExpression>
+    <Description>Switches the default audio output to headphones while a game runs and asks which device to use when it closes.</Description>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <ApplicationIcon>app.ico</ApplicationIcon>
+  </PropertyGroup>
+
+<ItemGroup>
+    <ProjectReference Include="..\AutoAudioSwitch.Core\AutoAudioSwitch.Core.csproj" />
+  </ItemGroup>
+
+</Project>
