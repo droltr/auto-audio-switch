@@ -171,7 +171,7 @@ internal sealed class TrayContext : ApplicationContext, IUserPrompt, INotifier
             return;
         }
 
-        var form = new PromptForm(Theme.Current(), choices, _settings.PromptTimeoutSeconds, id => _controller.OnPromptAnswered(id));
+        var form = new PromptForm(Theme.Current(), choices, _settings.PromptTimeoutSeconds, _settings.PromptPosition, id => _controller.OnPromptAnswered(id));
         form.FormClosed += (sender, _) =>
         {
             if (ReferenceEquals(_prompt, sender))
@@ -450,6 +450,7 @@ internal sealed class TrayContext : ApplicationContext, IUserPrompt, INotifier
             Autostart = Autostart.IsEnabled(),
             Language = _settings.Language,
             IconStyle = _settings.IconStyle,
+            PromptPosition = _settings.PromptPosition,
         };
 
         // The theme owns the menu font: build with the new theme first (the old items are disposed and the
@@ -538,6 +539,15 @@ internal sealed class TrayContext : ApplicationContext, IUserPrompt, INotifier
             _settings.IconStyle = IconStyles.Normalize(style);
             SaveSettings();
             UpdateIcon();
+        }),
+        SetPromptPosition = position => Guard("prompt position", () =>
+        {
+            _settings.PromptPosition = PromptPositions.Normalize(position);
+            SaveSettings();
+            _prompt?.SetPosition(_settings.PromptPosition);
+
+            // Deferred: the clicked item must not be disposed inside its own click handler.
+            PostToUi(() => Guard("menu", BuildMenu));
         }),
         OpenLog = () => Guard("open log", () => OpenFile(Log.FilePath)),
         Exit = () => Guard("exit", ExitThread),
@@ -650,6 +660,7 @@ internal sealed class TrayContext : ApplicationContext, IUserPrompt, INotifier
         // The controller holds the same settings object, so fields are updated in place.
         _settings.ApplyFrom(loaded);
         ApplyLanguage();
+        _prompt?.SetPosition(_settings.PromptPosition);
 
         _pollTimer.Interval = _settings.PollIntervalMs;
         ResolveDevices();

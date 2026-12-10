@@ -43,6 +43,13 @@ public static class Strings
             ["icon_a"] = "Logo A",
             ["icon_b"] = "Logo B",
             ["icon_c"] = "Logo C",
+            ["prompt_position"] = "Prompt position",
+            ["pos_top-right"] = "Top right",
+            ["pos_top-left"] = "Top left",
+            ["pos_top-center"] = "Top centre",
+            ["pos_bottom-right"] = "Bottom right",
+            ["pos_bottom-left"] = "Bottom left",
+            ["pos_bottom-center"] = "Bottom centre",
             ["open_log"] = "Open log",
             ["no_output_device"] = "No active output device",
             ["no_apps"] = "No app to add found",
@@ -92,6 +99,13 @@ public static class Strings
             ["icon_a"] = "Logo A",
             ["icon_b"] = "Logo B",
             ["icon_c"] = "Logo C",
+            ["prompt_position"] = "Soru penceresinin yeri",
+            ["pos_top-right"] = "Sağ üst",
+            ["pos_top-left"] = "Sol üst",
+            ["pos_top-center"] = "Üst orta",
+            ["pos_bottom-right"] = "Sağ alt",
+            ["pos_bottom-left"] = "Sol alt",
+            ["pos_bottom-center"] = "Alt orta",
             ["open_log"] = "Günlüğü aç",
             ["no_output_device"] = "Etkin çıkış aygıtı yok",
             ["no_apps"] = "Eklenecek uygulama bulunamadı",
@@ -166,6 +180,8 @@ public static class Strings
     public static string LanguageTurkish => T("language_tr");
     public static string IconStyle => T("icon_style");
     public static string IconStyleName(string style) => T("icon_" + IconStyles.Normalize(style));
+    public static string PromptPosition => T("prompt_position");
+    public static string PromptPositionName(string position) => T("pos_" + PromptPositions.Normalize(position));
     public static string OpenLog => T("open_log");
     public static string NoOutputDevice => T("no_output_device");
     public static string NoApps => T("no_apps");

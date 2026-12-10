@@ -47,6 +47,7 @@ Right-click the tray icon to open the menu:
 | `Settings > Start with Windows` / `Ayarlar > Windows ile başlat` | Toggles the `HKCU\Software\Microsoft\Windows\CurrentVersion\Run\AutoAudioSwitch` entry. |
 | `Settings > Language / Dil` | Choose `Windows default` (`Windows varsayılanı`), `English` or `Türkçe`; sets `Language` and applies at once. |
 | `Settings > Icon style` / `Ayarlar > Simge stili` | Choose the tray icon: `Simple (active device)` (`Sade (etkin aygıt)`), `Logo A`, `Logo B` or `Logo C`; sets `IconStyle` and applies at once. The logo styles show the active device in full white and the other one dimmed; a grey badge means automatic switching is paused. |
+| `Settings > Prompt position` / `Ayarlar > Soru penceresinin yeri` | Choose where the game-closed prompt appears: `Top right`, `Top left`, `Top centre`, `Bottom right`, `Bottom left`, `Bottom centre` (`Sağ üst`, `Sol üst`, `Üst orta`, `Sağ alt`, `Sol alt`, `Alt orta`); sets `PromptPosition` and applies at once. |
 | `Settings > Open log` / `Ayarlar > Günlüğü aç` | Opens `%AppData%\AutoAudioSwitch\log.txt` in your default editor. |
 | `Exit` / `Çıkış` | Exits AutoAudioSwitch. |
 
@@ -64,7 +65,7 @@ Every change you make in the tray menu is saved at once. You can also edit `%App
 
 When the last running game exits and `CloseDebounceSeconds` (default `3` seconds) elapses while audio is still on headphones:
 
-- A compact window appears in the top-right corner of the primary screen's working area.
+- A compact window appears on the primary screen's working area, in the top-right corner by default. Choose another place (top left, top centre, bottom right, bottom left, bottom centre) under **Settings > Prompt position**; the choice is saved at once, and a prompt that is already open moves immediately.
 - It uses `ShowWithoutActivation`, `WS_EX_NOACTIVATE`, and `MA_NOACTIVATE` so it never steals keyboard focus from whatever you are doing.
 - Title: **Game closed**; subtitle: **Where should the sound play?** (Turkish: *Oyun kapandı*, *Ses hangi aygıttan çıksın?*).
 - Up to 3 device buttons are shown: first the device that was active before the game (`DeviceBeforeGameId`), then your configured speakers (`SpeakerId`), then other active output devices.

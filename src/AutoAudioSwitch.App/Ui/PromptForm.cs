@@ -7,7 +7,7 @@ using AutoAudioSwitch.Core;
 namespace AutoAudioSwitch.App.Ui;
 
 /// <summary>
-/// The prompt shown in the top-right corner when a game closes. It never takes focus: keyboard
+/// The prompt shown on the primary screen (top-right by default) when a game closes. It never takes focus: keyboard
 /// input stays with the active window and the buttons are clicked with the mouse.
 /// </summary>
 internal sealed class PromptForm : Form
@@ -33,15 +33,18 @@ internal sealed class PromptForm : Form
     private readonly Rectangle _countdownRect;
     private double _remainingSeconds;
     private bool _done;
+    private string _position;
 
     /// <param name="theme">Colours and fonts.</param>
     /// <param name="choices">Devices to offer; the first is the one that was active before the game.</param>
     /// <param name="timeoutSeconds">How long to wait before the device is left unchanged.</param>
+    /// <param name="position">Screen position, see <see cref="PromptPositions"/>.</param>
     /// <param name="answered">Id of the chosen device; null for "stay on headphones" or timeout.</param>
-    public PromptForm(Theme theme, IReadOnlyList<AudioDevice> choices, int timeoutSeconds, Action<string?> answered)
+    public PromptForm(Theme theme, IReadOnlyList<AudioDevice> choices, int timeoutSeconds, string? position, Action<string?> answered)
     {
         _theme = theme;
         _answered = answered;
+        _position = PromptPositions.Normalize(position);
         _totalSeconds = Math.Max(5, timeoutSeconds);
         _remainingSeconds = _totalSeconds;
 
@@ -53,20 +56,20 @@ internal sealed class PromptForm : Form
         DoubleBuffered = true;
         BackColor = theme.Background;
         ForeColor = theme.Text;
-        _subtitleFont = theme.UiFont(9.5f);
+        _subtitleFont = theme.UiFont(9f);
         Font = _subtitleFont; // owned by this form, disposed in Dispose
-        _titleFont = theme.UiFont(11f, FontStyle.Bold);
-        _smallFont = theme.UiFont(8.5f);
-        _iconFont = theme.IconFont(15f);
+        _titleFont = theme.UiFont(10f, FontStyle.Bold);
+        _smallFont = theme.UiFont(8f);
+        _iconFont = theme.IconFont(13f);
 
         _scale = DeviceDpi / 96f;
-        int width = S(380);
-        int padding = S(16);
+        int width = S(300);
+        int padding = S(12);
         int inner = width - 2 * padding;
         int y = padding;
 
-        _headerRect = new Rectangle(padding, y, inner, S(44));
-        y += S(44) + S(12);
+        _headerRect = new Rectangle(padding, y, inner, S(36));
+        y += S(36) + S(10);
 
         bool first = true;
         foreach (AudioDevice device in choices)
@@ -74,40 +77,57 @@ internal sealed class PromptForm : Form
             string id = device.Id;
             var button = new FluentButton(theme, device.Name, GlyphFor(device.Name), first ? ButtonStyle.Primary : ButtonStyle.Secondary)
             {
-                Bounds = new Rectangle(padding, y, inner, S(40)),
+                Bounds = new Rectangle(padding, y, inner, S(32)),
             };
             button.Click += (_, _) => Finish(id);
             Controls.Add(button);
-            y += S(40) + S(8);
+            y += S(32) + S(6);
             first = false;
         }
 
         var stay = new FluentButton(theme, Strings.PromptStay, null, ButtonStyle.Subtle)
         {
-            Bounds = new Rectangle(padding, y, inner, S(36)),
+            Bounds = new Rectangle(padding, y, inner, S(32)),
         };
         stay.Click += (_, _) => Finish(null);
         Controls.Add(stay);
-        y += S(36) + S(14);
+        y += S(32) + S(10);
 
         _barRect = new Rectangle(padding, y, inner, S(4));
-        y += S(4) + S(8);
+        y += S(4) + S(6);
         // The countdown sentence can be longer than one line in some languages: give it two lines then.
         int textWidth = TextRenderer.MeasureText(Strings.PromptCountdown(999), _smallFont, new Size(int.MaxValue, 0),
             TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix).Width;
-        int countdownHeight = textWidth > inner ? S(34) : S(18);
+        int countdownHeight = textWidth > inner ? S(28) : S(15);
         _countdownRect = new Rectangle(padding, y, inner, countdownHeight);
         y += countdownHeight + padding;
 
         ClientSize = new Size(width, y);
 
+        ApplyPosition();
+
+        _timer.Tick += (_, _) => Tick();
+    }
+
+    /// <summary>Moves the prompt to another screen position at once (the setting changed while it is open).</summary>
+    public void SetPosition(string? position)
+    {
+        string normalized = PromptPositions.Normalize(position);
+        if (normalized == _position)
+        {
+            return;
+        }
+
+        _position = normalized;
+        ApplyPosition();
+    }
+
+    private void ApplyPosition()
+    {
         // Without any screen (disconnected session) fall back to the system working area.
         Screen? screen = Screen.PrimaryScreen ?? Screen.AllScreens.FirstOrDefault();
         Rectangle area = screen?.WorkingArea ?? SystemInformation.WorkingArea;
-        int margin = S(16);
-        Location = new Point(area.Right - Width - margin, area.Top + margin);
-
-        _timer.Tick += (_, _) => Tick();
+        Location = PromptPositions.Place(area, Size, S(16), _position);
     }
 
     protected override bool ShowWithoutActivation => true;
@@ -188,18 +208,18 @@ internal sealed class PromptForm : Form
         }
 
         // Header: icon, title, subtitle.
-        var iconBox = new Rectangle(_headerRect.Left, _headerRect.Top, S(40), _headerRect.Height);
+        var iconBox = new Rectangle(_headerRect.Left, _headerRect.Top, S(32), _headerRect.Height);
         TextRenderer.DrawText(g, Glyphs.Headphones, _iconFont, iconBox, _theme.Accent,
             TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix);
 
         const TextFormatFlags left = TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix |
                                      TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding;
-        int textX = iconBox.Right + S(6);
+        int textX = iconBox.Right + S(4);
         int textWidth = _headerRect.Right - textX;
         TextRenderer.DrawText(g, Strings.PromptTitle, _titleFont,
-            new Rectangle(textX, _headerRect.Top, textWidth, S(24)), _theme.Text, left);
+            new Rectangle(textX, _headerRect.Top, textWidth, S(20)), _theme.Text, left);
         TextRenderer.DrawText(g, Strings.PromptSubtitle, _subtitleFont,
-            new Rectangle(textX, _headerRect.Top + S(24), textWidth, S(20)), _theme.TextSecondary, left);
+            new Rectangle(textX, _headerRect.Top + S(20), textWidth, S(16)), _theme.TextSecondary, left);
 
         // Countdown bar and text.
         using (GraphicsPath track = FluentRenderer.RoundedRect(_barRect, _barRect.Height / 2f))
@@ -293,7 +313,7 @@ internal sealed class FluentButton : Control
         _glyph = glyph;
         _style = style;
         Text = text;
-        _font = theme.UiFont(9.5f); // owned by this button, disposed in Dispose
+        _font = theme.UiFont(9f); // owned by this button, disposed in Dispose
         Font = _font;
         Cursor = Cursors.Hand;
         TabStop = false;
@@ -374,10 +394,10 @@ internal sealed class FluentButton : Control
 
         if (_glyph is not null)
         {
-            using Font icons = _theme.IconFont(11f);
-            TextRenderer.DrawText(g, _glyph, icons, new Rectangle((int)(10 * scale), 0, (int)(28 * scale), Height), text,
+            using Font icons = _theme.IconFont(10f);
+            TextRenderer.DrawText(g, _glyph, icons, new Rectangle((int)(8 * scale), 0, (int)(24 * scale), Height), text,
                 TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix);
-            TextRenderer.DrawText(g, Text, Font, new Rectangle((int)(44 * scale), 0, Width - (int)(56 * scale), Height), text,
+            TextRenderer.DrawText(g, Text, Font, new Rectangle((int)(36 * scale), 0, Width - (int)(46 * scale), Height), text,
                 TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix);
         }
         else

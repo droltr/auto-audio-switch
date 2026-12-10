@@ -6,7 +6,7 @@
 [![Latest Release](https://img.shields.io/github/v/release/droltr/auto-audio-switch)](https://github.com/droltr/auto-audio-switch/releases/latest)
 [![Release workflow](https://github.com/droltr/auto-audio-switch/actions/workflows/release.yml/badge.svg)](https://github.com/droltr/auto-audio-switch/actions/workflows/release.yml)
 
-A small Windows tray widget that switches the default audio output to headphones when a game starts and, after the game closes, asks in the top-right corner which device to switch to. The user interface is available in English and Turkish.
+A small Windows tray widget that switches the default audio output to headphones when a game starts and, after the game closes, asks in a screen corner (top right by default) which device to switch to. The user interface is available in English and Turkish.
 
 > **Status:** first public release series (0.2.x). The installer and the portable ZIP are built by this repository's release workflow on GitHub, with SHA-256 checksums and a signed build provenance attestation (see [Verifying a download](docs/installation.md#verifying-a-download)). The files are not code-signed.
 
@@ -14,7 +14,7 @@ Contents: [Purpose](#purpose) | [Tested system](#tested-system) | [How it works]
 
 ## Purpose
 
-AutoAudioSwitch keeps audio on headphones while a game is running, even if you Alt-Tab to another window, because it monitors running game processes rather than window focus. When the last game process exits and a short close delay passes, a non-focus-stealing prompt appears in the top-right corner so you can switch back to your previous device (or speakers) with a single click, or stay on headphones.
+AutoAudioSwitch keeps audio on headphones while a game is running, even if you Alt-Tab to another window, because it monitors running game processes rather than window focus. When the last game process exits and a short close delay passes, a non-focus-stealing prompt appears on the screen (top right by default, selectable) so you can switch back to your previous device (or speakers) with a single click, or stay on headphones.
 
 ## Tested system
 
@@ -36,7 +36,7 @@ In short:
 2. A program counts as a game when its executable is inside a Steam, Epic Games or Xbox (`XboxGames`) library folder, or when you added it yourself from the tray menu.
 3. When a game starts, the app remembers the current output device and makes your headphones the Windows default output.
 4. The headphones stay active for as long as any game is running, also when the game is in the background or minimized.
-5. When the last game has closed (and stayed closed for a few seconds), a small window appears in the top-right corner and asks where the sound should play. It never takes keyboard focus, and it closes by itself after 30 seconds, leaving the headphones active.
+5. When the last game has closed (and stayed closed for a few seconds), a small window appears (top right by default) and asks where the sound should play. It never takes keyboard focus, and it closes by itself after 30 seconds, leaving the headphones active.
 6. The tray icon shows a headphone or a speaker, depending on which device is active. A left click on it switches between the two at any time.
 
 Nothing runs as a Windows service and no administrator rights are needed. The details are in [docs/how-it-works.md](docs/how-it-works.md) (data flow, detection rules, the audio interface used) and [docs/usage.md](docs/usage.md) (every menu item and the prompt).
@@ -119,6 +119,7 @@ Settings are stored in `%AppData%\AutoAudioSwitch\settings.json`. Everything you
 | `DeviceBeforeGameId` | `null` | Device ID that was active before the current/last game; survives an app restart. |
 | `Language` | `null` | UI language: `null` follows the Windows display language, `"en"` is English, `"tr"` is Turkish. An unknown value is treated as `null`. Also selectable in the tray menu (**Settings > Language / Dil**). |
 | `IconStyle` | `"simple"` | Tray icon style: `"simple"` (plain headphones or speaker glyph), or the logo designs `"a"`, `"b"`, `"c"` (the active device in full white, the other dimmed, grey badge while paused). Case-insensitive; an unknown value is treated as `"simple"`. Also selectable in the tray menu (**Settings > Icon style**). |
+| `PromptPosition` | `"top-right"` | Where the game-closed prompt appears on the primary screen: `"top-right"`, `"top-left"`, `"top-center"`, `"bottom-right"`, `"bottom-left"` or `"bottom-center"`. Case-insensitive; an unknown value is treated as `"top-right"`. Also selectable in the tray menu (**Settings > Prompt position**); an open prompt moves at once. |
 | `FirstRunDone` | `false` | Whether the first-run autostart setup and welcome notification have already run. Devices that are not configured are guessed by name whenever their ID is empty. |
 
 The log file is stored at `%AppData%\AutoAudioSwitch\log.txt` (rotated to `log.txt.old` when it exceeds 1 MB).
@@ -144,9 +145,10 @@ The UI is available in English and Turkish. It follows the Windows display langu
     - **Start with Windows** (*Windows ile başlat*): Toggle starting with Windows (`HKCU\Software\Microsoft\Windows\CurrentVersion\Run`).
     - **Language / Dil**: Choose **Windows default** (*Windows varsayılanı*), **English** or **Türkçe**; applies at once and sets `Language`.
     - **Icon style** (*Simge stili*): Choose **Simple (active device)** (*Sade (etkin aygıt)*), **Logo A**, **Logo B** or **Logo C**; applies at once and sets `IconStyle`.
+    - **Prompt position** (*Soru penceresinin yeri*): Choose **Top right**, **Top left**, **Top centre**, **Bottom right**, **Bottom left** or **Bottom centre** (*Sağ üst*, *Sol üst*, *Üst orta*, *Sağ alt*, *Sol alt*, *Alt orta*); applies at once and sets `PromptPosition`.
     - **Open log** (*Günlüğü aç*): Open `log.txt` in the default editor.
   - **Exit** (*Çıkış*): Exit the application.
-- **Game-closed prompt:** Appears in the top-right corner with title **Game closed** and subtitle **Where should the sound play?** (Turkish: *Oyun kapandı*, *Ses hangi aygıttan çıksın?*). It never takes keyboard focus. It offers up to 3 device buttons (starting with the pre-game device, then speakers, then other outputs) plus **Stay on headphones** (*Kulaklıkta kal*), and closes automatically after `PromptTimeoutSeconds` (default 30 seconds).
+- **Game-closed prompt:** Appears at the chosen `PromptPosition` (default top right) with title **Game closed** and subtitle **Where should the sound play?** (Turkish: *Oyun kapandı*, *Ses hangi aygıttan çıksın?*). It never takes keyboard focus. It offers up to 3 device buttons (starting with the pre-game device, then speakers, then other outputs) plus **Stay on headphones** (*Kulaklıkta kal*), and closes automatically after `PromptTimeoutSeconds` (default 30 seconds).
 
 See [docs/usage.md](docs/usage.md) for a full walkthrough.
 

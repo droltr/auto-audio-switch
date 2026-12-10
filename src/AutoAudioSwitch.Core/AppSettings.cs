@@ -52,6 +52,9 @@ public sealed class AppSettings
     /// <summary>Tray icon style: "simple" (active device), "a", "b" or "c" (logo designs). Anything else means "simple".</summary>
     public string IconStyle { get; set; } = IconStyles.Simple;
 
+    /// <summary>Where the game-closed prompt appears on the primary screen: see <see cref="PromptPositions"/>. Anything else means "top-right".</summary>
+    public string PromptPosition { get; set; } = PromptPositions.TopRight;
+
     /// <summary>
     /// Takes over the user-editable values of <paramref name="loaded"/> in place, so every holder of this object sees them.
     /// App state that is not meant to be edited by hand (<see cref="DeviceBeforeGameId"/>, <see cref="FirstRunDone"/>) is kept.
@@ -73,6 +76,7 @@ public sealed class AppSettings
         Paused = loaded.Paused;
         Language = loaded.Language;
         IconStyle = loaded.IconStyle;
+        PromptPosition = loaded.PromptPosition;
     }
 }
 
@@ -196,6 +200,7 @@ public static class SettingsStore
         s.PollIntervalMs = Math.Clamp(s.PollIntervalMs, 500, 30000);
         s.Language = Strings.IsSupported(s.Language) ? s.Language!.Trim().ToLowerInvariant() : null;
         s.IconStyle = IconStyles.Normalize(s.IconStyle);
+        s.PromptPosition = PromptPositions.Normalize(s.PromptPosition);
         return s;
     }
 }

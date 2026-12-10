@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.0] - 2026-12-10
+
+### Added
+
+- Selectable position of the game-closed prompt under **Settings > Prompt position** (new `PromptPosition` setting: `"top-right"`, `"top-left"`, `"top-center"`, `"bottom-right"`, `"bottom-left"`, `"bottom-center"`). The default `"top-right"` keeps the previous place. The choice is saved at once and a prompt that is open moves immediately.
+
+### Changed
+
+- The game-closed prompt is smaller (about 300 x 188 pixels at 100% scaling instead of 380 x 232), with smaller paddings and fonts; all texts stay readable in English and Turkish.
+
 ## [0.3.0] - 2026-12-10
 
 ### Added

@@ -34,6 +34,9 @@ internal sealed class MenuModel
 
     /// <summary>The IconStyle setting: "simple", "a", "b" or "c".</summary>
     public string IconStyle { get; init; } = IconStyles.Simple;
+
+    /// <summary>The PromptPosition setting, for example "top-right".</summary>
+    public string PromptPosition { get; init; } = PromptPositions.TopRight;
 }
 
 /// <summary>What the menu items do. Every member defaults to doing nothing.</summary>
@@ -64,6 +67,8 @@ internal sealed class MenuActions
     public Action<string?> SetLanguage { get; init; } = _ => { };
 
     public Action<string> SetIconStyle { get; init; } = _ => { };
+
+    public Action<string> SetPromptPosition { get; init; } = _ => { };
 
     public Action OpenLog { get; init; } = () => { };
 
@@ -252,6 +257,7 @@ internal static class TrayMenu
 
         settings.DropDownItems.Add(LanguageMenu(model, actions, theme, dpi));
         settings.DropDownItems.Add(IconStyleMenu(model, actions, theme, dpi));
+        settings.DropDownItems.Add(PromptPositionMenu(model, actions, theme, dpi));
 
         settings.DropDownItems.Add(new ToolStripSeparator());
         settings.DropDownItems.Add(Command(Strings.OpenLog, actions.OpenLog, theme, dpi));
@@ -301,6 +307,26 @@ internal static class TrayMenu
 
         Equalize(iconStyle.DropDown, 200);
         return iconStyle;
+    }
+
+    private static FluentItem PromptPositionMenu(MenuModel model, MenuActions actions, Theme theme, int dpi)
+    {
+        var parent = new FluentItem(Strings.PromptPosition, theme, dpi);
+        Style(parent.DropDown, theme, 180);
+        string current = PromptPositions.Normalize(model.PromptPosition);
+        foreach (string position in PromptPositions.All)
+        {
+            string captured = position;
+            var item = new FluentItem(Strings.PromptPositionName(position), theme, dpi, mark: MarkKind.Radio)
+            {
+                Checked = position == current,
+            };
+            item.Click += (_, _) => actions.SetPromptPosition(captured);
+            parent.DropDownItems.Add(item);
+        }
+
+        Equalize(parent.DropDown, 180);
+        return parent;
     }
 
     private static FluentItem DeviceChooser(
