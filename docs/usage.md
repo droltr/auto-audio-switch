@@ -46,6 +46,7 @@ Right-click the tray icon to open the menu:
 | `Settings > Also switch the communications device` / `Ayarlar > İletişim aygıtını da değiştir` | Toggles `SwitchCommunicationsRole` (also switch the Windows Communications audio role). |
 | `Settings > Start with Windows` / `Ayarlar > Windows ile başlat` | Toggles the `HKCU\Software\Microsoft\Windows\CurrentVersion\Run\AutoAudioSwitch` entry. |
 | `Settings > Language / Dil` | Choose `Windows default` (`Windows varsayılanı`), `English` or `Türkçe`; sets `Language` and applies at once. |
+| `Settings > Icon style` / `Ayarlar > Simge stili` | Choose the tray icon: `Simple (active device)` (`Sade (etkin aygıt)`), `Logo A`, `Logo B` or `Logo C`; sets `IconStyle` and applies at once. The logo styles show the active device in full white and the other one dimmed; a grey badge means automatic switching is paused. |
 | `Settings > Open log` / `Ayarlar > Günlüğü aç` | Opens `%AppData%\AutoAudioSwitch\log.txt` in your default editor. |
 | `Exit` / `Çıkış` | Exits AutoAudioSwitch. |
 

@@ -44,11 +44,27 @@ internal sealed class FluentItem : ToolStripMenuItem
     {
         int textWidth = TextRenderer.MeasureText(Text, Font, Size.Empty, TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding).Width;
         return new Size(
-            FluentRenderer.TextX(Glyph is not null, _dpi) + textWidth + Theme.Scale(44, _dpi),
+            FluentRenderer.TextX(HasIcon, _dpi) + textWidth + Theme.Scale(44, _dpi),
             Theme.Scale(36, _dpi));
     }
 
     public string? Glyph { get; }
+
+    /// <summary>Small picture shown in place of the glyph (the icon style preview); owned and disposed by the item.</summary>
+    [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+    public Image? PreviewImage { get; init; }
+
+    public bool HasIcon => Glyph is not null || PreviewImage is not null;
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            PreviewImage?.Dispose();
+        }
+
+        base.Dispose(disposing);
+    }
 
     /// <summary>Paints the hover highlight without the mouse; only offscreen rendering sets it.</summary>
     [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
@@ -187,6 +203,13 @@ internal sealed class FluentRenderer : ToolStripProfessionalRenderer
             DrawGlyph(g, item.Glyph, icons, glyphColor, new Rectangle(Theme.Scale(14, dpi), 0, Theme.Scale(24, dpi), bounds.Height));
         }
 
+        if (item.PreviewImage is not null)
+        {
+            int side = Theme.Scale(20, dpi);
+            g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+            g.DrawImage(item.PreviewImage, Theme.Scale(14, dpi) + (Theme.Scale(24, dpi) - side) / 2, (bounds.Height - side) / 2, side, side);
+        }
+
         int rightBox = Theme.Scale(30, dpi);
         var markRect = new Rectangle(bounds.Width - rightBox - Theme.Scale(8, dpi), 0, rightBox, bounds.Height);
 
@@ -218,7 +241,7 @@ internal sealed class FluentRenderer : ToolStripProfessionalRenderer
         }
 
         int dpi = item.Owner?.DeviceDpi ?? 96;
-        int x = TextX(item.Glyph is not null, dpi);
+        int x = TextX(item.HasIcon, dpi);
         var rect = new Rectangle(x, 0, item.Width - x - Theme.Scale(40, dpi), item.Height);
         Color color = item.Enabled ? Theme.Text : Theme.TextDisabled;
         TextRenderer.DrawText(

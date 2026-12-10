@@ -43,6 +43,9 @@ internal sealed class TrayContext : ApplicationContext, IUserPrompt, INotifier
     private Icon? _icon;
     private TrayIconKind? _iconKind;
     private bool _iconLight;
+    private string _iconStyle = IconStyles.Simple;
+    private bool _iconPaused;
+    private int _iconSize;
     private int _pollCount;
 
     /// <param name="exitSignal">Set by <c>AutoAudioSwitch.exe --exit</c>; the app then exits cleanly.</param>
@@ -304,15 +307,25 @@ internal sealed class TrayContext : ApplicationContext, IUserPrompt, INotifier
             Same(current, _settings.SpeakerId) ? TrayIconKind.Speaker :
             TrayIconKind.Unknown;
         bool light = IconRenderer.TaskbarIsLight();
+        string style = IconStyles.Normalize(_settings.IconStyle);
+        bool logo = style != IconStyles.Simple;
 
-        if (_iconKind != kind || _iconLight != light || _icon is null)
+        // Only the logo styles show the paused state and are drawn at the size the tray asks for.
+        bool paused = logo && _settings.Paused;
+        int size = logo ? Math.Max(16, SystemInformation.SmallIconSize.Width) : 32;
+
+        if (_iconKind != kind || _iconLight != light || _iconStyle != style || _iconPaused != paused ||
+            _iconSize != size || _icon is null)
         {
-            Icon next = IconRenderer.Render(kind, light);
+            Icon next = IconRenderer.Render(kind, light, style, paused, size);
             _tray.Icon = next;
             _icon?.Dispose();
             _icon = next;
             _iconKind = kind;
             _iconLight = light;
+            _iconStyle = style;
+            _iconPaused = paused;
+            _iconSize = size;
         }
 
         string deviceName = _devices.FirstOrDefault(d => Same(d.Id, current))?.Name ?? Strings.NoDevice;
@@ -436,6 +449,7 @@ internal sealed class TrayContext : ApplicationContext, IUserPrompt, INotifier
             SwitchCommunicationsRole = _settings.SwitchCommunicationsRole,
             Autostart = Autostart.IsEnabled(),
             Language = _settings.Language,
+            IconStyle = _settings.IconStyle,
         };
 
         // The theme owns the menu font: build with the new theme first (the old items are disposed and the
@@ -518,6 +532,12 @@ internal sealed class TrayContext : ApplicationContext, IUserPrompt, INotifier
 
             // Deferred: the clicked item must not be disposed inside its own click handler.
             PostToUi(() => Guard("menu", BuildMenu));
+        }),
+        SetIconStyle = style => Guard("icon style", () =>
+        {
+            _settings.IconStyle = IconStyles.Normalize(style);
+            SaveSettings();
+            UpdateIcon();
         }),
         OpenLog = () => Guard("open log", () => OpenFile(Log.FilePath)),
         Exit = () => Guard("exit", ExitThread),

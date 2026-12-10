@@ -31,6 +31,9 @@ internal sealed class MenuModel
 
     /// <summary>The Language setting: null follows Windows, otherwise a language code.</summary>
     public string? Language { get; init; }
+
+    /// <summary>The IconStyle setting: "simple", "a", "b" or "c".</summary>
+    public string IconStyle { get; init; } = IconStyles.Simple;
 }
 
 /// <summary>What the menu items do. Every member defaults to doing nothing.</summary>
@@ -59,6 +62,8 @@ internal sealed class MenuActions
 
     /// <summary>Null follows the Windows display language.</summary>
     public Action<string?> SetLanguage { get; init; } = _ => { };
+
+    public Action<string> SetIconStyle { get; init; } = _ => { };
 
     public Action OpenLog { get; init; } = () => { };
 
@@ -246,6 +251,7 @@ internal static class TrayMenu
         settings.DropDownItems.Add(autostart);
 
         settings.DropDownItems.Add(LanguageMenu(model, actions, theme, dpi));
+        settings.DropDownItems.Add(IconStyleMenu(model, actions, theme, dpi));
 
         settings.DropDownItems.Add(new ToolStripSeparator());
         settings.DropDownItems.Add(Command(Strings.OpenLog, actions.OpenLog, theme, dpi));
@@ -273,6 +279,28 @@ internal static class TrayMenu
 
         Equalize(language.DropDown, 160);
         return language;
+    }
+
+    private static FluentItem IconStyleMenu(MenuModel model, MenuActions actions, Theme theme, int dpi)
+    {
+        var iconStyle = new FluentItem(Strings.IconStyle, theme, dpi);
+        Style(iconStyle.DropDown, theme, 200);
+        string current = IconStyles.Normalize(model.IconStyle);
+        foreach (string style in IconStyles.All)
+        {
+            string captured = style;
+            var item = new FluentItem(Strings.IconStyleName(style), theme, dpi, mark: MarkKind.Radio)
+            {
+                Checked = style == current,
+                PreviewImage = IconRenderer.RenderBitmap(
+                    TrayIconKind.Headphones, !theme.IsDark, style, paused: false, Theme.Scale(20, dpi)),
+            };
+            item.Click += (_, _) => actions.SetIconStyle(captured);
+            iconStyle.DropDownItems.Add(item);
+        }
+
+        Equalize(iconStyle.DropDown, 200);
+        return iconStyle;
     }
 
     private static FluentItem DeviceChooser(

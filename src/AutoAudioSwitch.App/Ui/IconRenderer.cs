@@ -3,6 +3,7 @@ using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
 using Microsoft.Win32;
 using AutoAudioSwitch.App.Games;
+using AutoAudioSwitch.Core;
 
 namespace AutoAudioSwitch.App.Ui;
 
@@ -30,10 +31,56 @@ internal static class IconRenderer
         }
     }
 
-    public static Icon Render(TrayIconKind kind, bool lightTaskbar)
+    /// <summary>
+    /// The tray icon. <paramref name="style"/> is "simple" (plain glyph, follows the taskbar colour) or a logo
+    /// style ("a", "b", "c"); logo styles draw at <paramref name="size"/> pixels and show a paused state.
+    /// </summary>
+    public static Icon Render(TrayIconKind kind, bool lightTaskbar, string style = IconStyles.Simple, bool paused = false, int size = 32)
+    {
+        using Bitmap bitmap = RenderBitmap(kind, lightTaskbar, style, paused, size);
+        IntPtr handle = bitmap.GetHicon();
+        try
+        {
+            using Icon temp = Icon.FromHandle(handle);
+            return (Icon)temp.Clone();
+        }
+        finally
+        {
+            NativeMethods.DestroyIcon(handle);
+        }
+    }
+
+    /// <summary>The icon as an image; the simple style is drawn at 32 pixels exactly as before and resampled for other sizes.</summary>
+    public static Bitmap RenderBitmap(TrayIconKind kind, bool lightTaskbar, string style, bool paused, int size)
+    {
+        style = IconStyles.Normalize(style);
+        if (style != IconStyles.Simple)
+        {
+            return LogoIcon.Render(style, kind, paused, size);
+        }
+
+        Bitmap simple = RenderSimple(kind, lightTaskbar);
+        if (size == simple.Width)
+        {
+            return simple;
+        }
+
+        var scaled = new Bitmap(size, size, PixelFormat.Format32bppArgb);
+        using (Graphics g = Graphics.FromImage(scaled))
+        {
+            g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+            g.PixelOffsetMode = PixelOffsetMode.HighQuality;
+            g.DrawImage(simple, 0, 0, size, size);
+        }
+
+        simple.Dispose();
+        return scaled;
+    }
+
+    private static Bitmap RenderSimple(TrayIconKind kind, bool lightTaskbar)
     {
         Color color = lightTaskbar ? Color.FromArgb(32, 32, 32) : Color.White;
-        using var bitmap = new Bitmap(32, 32, PixelFormat.Format32bppArgb);
+        var bitmap = new Bitmap(32, 32, PixelFormat.Format32bppArgb);
         using (Graphics g = Graphics.FromImage(bitmap))
         {
             g.SmoothingMode = SmoothingMode.AntiAlias;
@@ -62,16 +109,7 @@ internal static class IconRenderer
             }
         }
 
-        IntPtr handle = bitmap.GetHicon();
-        try
-        {
-            using Icon temp = Icon.FromHandle(handle);
-            return (Icon)temp.Clone();
-        }
-        finally
-        {
-            NativeMethods.DestroyIcon(handle);
-        }
+        return bitmap;
     }
 
     private static void DrawSpeakerBody(Graphics g, Brush brush)

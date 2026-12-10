@@ -1,23 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Headphones and a speaker with switch arrows between them">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#2E9DFF"/>
-      <stop offset="1" stop-color="#0062BC"/>
-    </linearGradient>
-  </defs>
-  <rect x="0" y="0" width="256" height="256" rx="56" ry="56" fill="url(#bg)"/>
-  <!-- one row: headphones (left), two-way switch arrows (middle), speaker (right) -->
-  <path d="M30 128 A30 30 0 0 1 90 128" fill="none" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round"/>
-  <rect x="20" y="122" width="20" height="36" rx="8" ry="8" fill="#FFFFFF"/>
-  <rect x="80" y="122" width="20" height="36" rx="8" ry="8" fill="#FFFFFF"/>
-  <g fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M110 116 H150 M141 107 L150 116 L141 125"/>
-    <path d="M150 142 H110 M119 133 L110 142 L119 151"/>
-  </g>
-  <path d="M170 117 H181 L199 101 V155 L181 139 H170 Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="6" stroke-linejoin="round"/>
-  <g fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round">
-    <path d="M211.4 118.0 A13 13 0 0 1 211.4 138.0"/>
-    <path d="M219.7 108.1 A26 26 0 0 1 219.7 147.9"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Headphones whose right side is a speaker, with switch arrows">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2E9DFF"/><stop offset="1" stop-color="#0062BC"/></linearGradient></defs><rect width="256" height="256" rx="56" fill="url(#bg)"/><g transform="translate(-12 -8)"><path d="M66 140 A62 62 0 0 1 190 140" fill="none" stroke="#FFFFFF" stroke-width="18" stroke-linecap="round"/>
+<rect x="48" y="130" width="36" height="62" rx="15" fill="#FFFFFF"/>
+<path d="M176 146 H190 L212 126 V196 L190 176 H176 Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="8" stroke-linejoin="round"/>
+<g fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round"><path d="M227.0 150.3 A14 14 0 0 1 227.0 171.7"/><path d="M236.6 138.8 A29 29 0 0 1 236.6 183.2"/></g>
+<g fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path d="M104 150 H152 M142 141 L152 150 L142 159"/><path d="M152 174 H104 M114 165 L104 174 L114 183"/></g></g>
 </svg>

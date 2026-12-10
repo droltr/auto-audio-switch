@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0] - 2026-12-10
+
+### Added
+
+- Selectable tray icon style under **Settings > Icon style** (new `IconStyle` setting: `"simple"`, `"a"`, `"b"`, `"c"`). The three logo designs A, B and C can now be used as the tray icon: the active device is full white, the other one is dimmed, and a grey badge shows that automatic switching is paused. The default `"simple"` keeps the previous icon.
+
+### Changed
+
+- Logo and program icon: design C (headphones whose right side is a speaker).
+
 ## [0.2.1] - 2026-12-10
 
 ### Changed

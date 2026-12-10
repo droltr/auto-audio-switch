@@ -38,6 +38,11 @@ public static class Strings
             ["language_windows"] = "Windows default",
             ["language_en"] = "English",
             ["language_tr"] = "Türkçe",
+            ["icon_style"] = "Icon style",
+            ["icon_simple"] = "Simple (active device)",
+            ["icon_a"] = "Logo A",
+            ["icon_b"] = "Logo B",
+            ["icon_c"] = "Logo C",
             ["open_log"] = "Open log",
             ["no_output_device"] = "No active output device",
             ["no_apps"] = "No app to add found",
@@ -82,6 +87,11 @@ public static class Strings
             ["language_windows"] = "Windows varsayılanı",
             ["language_en"] = "English",
             ["language_tr"] = "Türkçe",
+            ["icon_style"] = "Simge stili",
+            ["icon_simple"] = "Sade (etkin aygıt)",
+            ["icon_a"] = "Logo A",
+            ["icon_b"] = "Logo B",
+            ["icon_c"] = "Logo C",
             ["open_log"] = "Günlüğü aç",
             ["no_output_device"] = "Etkin çıkış aygıtı yok",
             ["no_apps"] = "Eklenecek uygulama bulunamadı",
@@ -154,6 +164,8 @@ public static class Strings
     public static string LanguageWindows => T("language_windows");
     public static string LanguageEnglish => T("language_en");
     public static string LanguageTurkish => T("language_tr");
+    public static string IconStyle => T("icon_style");
+    public static string IconStyleName(string style) => T("icon_" + IconStyles.Normalize(style));
     public static string OpenLog => T("open_log");
     public static string NoOutputDevice => T("no_output_device");
     public static string NoApps => T("no_apps");

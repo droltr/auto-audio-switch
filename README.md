@@ -118,6 +118,7 @@ Settings are stored in `%AppData%\AutoAudioSwitch\settings.json`. Everything you
 | `Paused` | `false` | Whether automatic switching is paused. |
 | `DeviceBeforeGameId` | `null` | Device ID that was active before the current/last game; survives an app restart. |
 | `Language` | `null` | UI language: `null` follows the Windows display language, `"en"` is English, `"tr"` is Turkish. An unknown value is treated as `null`. Also selectable in the tray menu (**Settings > Language / Dil**). |
+| `IconStyle` | `"simple"` | Tray icon style: `"simple"` (plain headphones or speaker glyph), or the logo designs `"a"`, `"b"`, `"c"` (the active device in full white, the other dimmed, grey badge while paused). Case-insensitive; an unknown value is treated as `"simple"`. Also selectable in the tray menu (**Settings > Icon style**). |
 | `FirstRunDone` | `false` | Whether the first-run autostart setup and welcome notification have already run. Devices that are not configured are guessed by name whenever their ID is empty. |
 
 The log file is stored at `%AppData%\AutoAudioSwitch\log.txt` (rotated to `log.txt.old` when it exceeds 1 MB).
@@ -142,6 +143,7 @@ The UI is available in English and Turkish. It follows the Windows display langu
     - **Also switch the communications device** (*İletişim aygıtını da değiştir*): Toggle `SwitchCommunicationsRole`.
     - **Start with Windows** (*Windows ile başlat*): Toggle starting with Windows (`HKCU\Software\Microsoft\Windows\CurrentVersion\Run`).
     - **Language / Dil**: Choose **Windows default** (*Windows varsayılanı*), **English** or **Türkçe**; applies at once and sets `Language`.
+    - **Icon style** (*Simge stili*): Choose **Simple (active device)** (*Sade (etkin aygıt)*), **Logo A**, **Logo B** or **Logo C**; applies at once and sets `IconStyle`.
     - **Open log** (*Günlüğü aç*): Open `log.txt` in the default editor.
   - **Exit** (*Çıkış*): Exit the application.
 - **Game-closed prompt:** Appears in the top-right corner with title **Game closed** and subtitle **Where should the sound play?** (Turkish: *Oyun kapandı*, *Ses hangi aygıttan çıksın?*). It never takes keyboard focus. It offers up to 3 device buttons (starting with the pre-game device, then speakers, then other outputs) plus **Stay on headphones** (*Kulaklıkta kal*), and closes automatically after `PromptTimeoutSeconds` (default 30 seconds).

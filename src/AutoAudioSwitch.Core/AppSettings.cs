@@ -49,6 +49,9 @@ public sealed class AppSettings
     /// <summary>UI language: null follows the Windows display language; otherwise "en" or "tr".</summary>
     public string? Language { get; set; }
 
+    /// <summary>Tray icon style: "simple" (active device), "a", "b" or "c" (logo designs). Anything else means "simple".</summary>
+    public string IconStyle { get; set; } = IconStyles.Simple;
+
     /// <summary>
     /// Takes over the user-editable values of <paramref name="loaded"/> in place, so every holder of this object sees them.
     /// App state that is not meant to be edited by hand (<see cref="DeviceBeforeGameId"/>, <see cref="FirstRunDone"/>) is kept.
@@ -69,6 +72,22 @@ public sealed class AppSettings
         SwitchCommunicationsRole = loaded.SwitchCommunicationsRole;
         Paused = loaded.Paused;
         Language = loaded.Language;
+        IconStyle = loaded.IconStyle;
+    }
+}
+
+/// <summary>The tray icon styles a user can choose.</summary>
+public static class IconStyles
+{
+    public const string Simple = "simple";
+
+    public static readonly IReadOnlyList<string> All = new[] { Simple, "a", "b", "c" };
+
+    /// <summary>The lower-case style name, or "simple" for null, empty and unknown values.</summary>
+    public static string Normalize(string? style)
+    {
+        string value = style?.Trim().ToLowerInvariant() ?? "";
+        return All.Contains(value) ? value : Simple;
     }
 }
 
@@ -176,6 +195,7 @@ public static class SettingsStore
         s.PromptTimeoutSeconds = Math.Clamp(s.PromptTimeoutSeconds, 5, 600);
         s.PollIntervalMs = Math.Clamp(s.PollIntervalMs, 500, 30000);
         s.Language = Strings.IsSupported(s.Language) ? s.Language!.Trim().ToLowerInvariant() : null;
+        s.IconStyle = IconStyles.Normalize(s.IconStyle);
         return s;
     }
 }
