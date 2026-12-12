@@ -28,6 +28,12 @@ public sealed class AppSettings
     /// <summary>Folder names under a library root that are not games.</summary>
     public List<string> ExcludedFolderNames { get; set; } = new();
 
+    /// <summary>
+    /// Whether installed games are found automatically (Steam, Epic Games, GOG, Ubisoft Connect, Xbox). When false only
+    /// <see cref="ExtraGameExes"/> and <see cref="ExtraGameFolders"/> count as games.
+    /// </summary>
+    public bool AutoDetectGames { get; set; } = true;
+
     /// <summary>How long to wait after the last game process exits before asking.</summary>
     public int CloseDebounceSeconds { get; set; } = 3;
 
@@ -69,6 +75,7 @@ public sealed class AppSettings
         ExtraGameFolders = loaded.ExtraGameFolders;
         ExcludedExes = loaded.ExcludedExes;
         ExcludedFolderNames = loaded.ExcludedFolderNames;
+        AutoDetectGames = loaded.AutoDetectGames;
         CloseDebounceSeconds = loaded.CloseDebounceSeconds;
         PromptTimeoutSeconds = loaded.PromptTimeoutSeconds;
         PollIntervalMs = loaded.PollIntervalMs;
@@ -157,11 +164,30 @@ public static class SettingsStore
 
     public static string Serialize(AppSettings settings) => JsonSerializer.Serialize(settings, Options);
 
+    /// <summary>Suffix of the copy <see cref="Load"/> keeps of a settings file it could not read.</summary>
+    public const string InvalidCopySuffix = ".invalid";
+
+    /// <summary>
+    /// Loads the settings, or defaults when the file is missing or unreadable. A file that exists but is not valid
+    /// JSON is first copied to "&lt;path&gt;.invalid", because the app saves soon after start and would otherwise
+    /// overwrite the user's settings (for example after a typing mistake in a hand edit) with defaults.
+    /// </summary>
     public static AppSettings Load(string path)
     {
         try
         {
-            return File.Exists(path) ? Parse(File.ReadAllText(path)) : new AppSettings();
+            if (!File.Exists(path))
+            {
+                return new AppSettings();
+            }
+
+            if (TryParse(File.ReadAllText(path), out AppSettings? settings))
+            {
+                return settings!;
+            }
+
+            File.Copy(path, path + InvalidCopySuffix, overwrite: true);
+            return new AppSettings();
         }
         catch (IOException)
         {
@@ -189,12 +215,16 @@ public static class SettingsStore
         return text;
     }
 
+    /// <summary>A hand-edited list can be null or hold null and blank entries; those are dropped.</summary>
+    private static List<string> CleanList(List<string>? list) =>
+        list is null ? new() : list.Where(e => !string.IsNullOrWhiteSpace(e)).ToList();
+
     private static AppSettings Sanitize(AppSettings s)
     {
-        s.ExtraGameExes ??= new();
-        s.ExtraGameFolders ??= new();
-        s.ExcludedExes ??= new();
-        s.ExcludedFolderNames ??= new();
+        s.ExtraGameExes = CleanList(s.ExtraGameExes);
+        s.ExtraGameFolders = CleanList(s.ExtraGameFolders);
+        s.ExcludedExes = CleanList(s.ExcludedExes);
+        s.ExcludedFolderNames = CleanList(s.ExcludedFolderNames);
         s.CloseDebounceSeconds = Math.Clamp(s.CloseDebounceSeconds, 0, 300);
         s.PromptTimeoutSeconds = Math.Clamp(s.PromptTimeoutSeconds, 5, 600);
         s.PollIntervalMs = Math.Clamp(s.PollIntervalMs, 500, 30000);

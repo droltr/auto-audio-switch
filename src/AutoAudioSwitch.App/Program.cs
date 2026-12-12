@@ -40,7 +40,7 @@ internal static class Program
         Application.ThreadException += (_, e) => Log.Write("Unexpected error: " + e.Exception);
         AppDomain.CurrentDomain.UnhandledException += (_, e) => Log.Write("Fatal error: " + e.ExceptionObject);
 
-        Log.Write("AutoAudioSwitch " + GetVersion() + " starting");
+        Log.Write("AutoAudioSwitch " + AppInfo.Version + " starting");
         LegacyMigrationRunner.Run();
         Autostart.RefreshPath();
 
@@ -51,21 +51,5 @@ internal static class Program
         using var context = new TrayContext(exitEvent);
         Application.Run(context);
         return 0;
-    }
-
-    /// <summary>Informational version without the "+commit" suffix.</summary>
-    private static string GetVersion()
-    {
-        string? text = typeof(Program).Assembly
-            .GetCustomAttributes(typeof(System.Reflection.AssemblyInformationalVersionAttribute), false)
-            .OfType<System.Reflection.AssemblyInformationalVersionAttribute>()
-            .FirstOrDefault()?.InformationalVersion;
-        if (string.IsNullOrEmpty(text))
-        {
-            return typeof(Program).Assembly.GetName().Version?.ToString(3) ?? "unknown";
-        }
-
-        int plus = text.IndexOf('+');
-        return plus >= 0 ? text.Substring(0, plus) : text;
     }
 }

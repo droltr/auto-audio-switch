@@ -260,9 +260,7 @@ internal sealed class PromptForm : Form
     private int S(int value) => (int)Math.Round(value * _scale);
 
     private static string GlyphFor(string name) =>
-        new[] { "kulakl", "headphone", "headset", "earphone" }.Any(h => name.Contains(h, StringComparison.OrdinalIgnoreCase))
-            ? Glyphs.Headphones
-            : Glyphs.Speaker;
+        DeviceHints.LooksLikeHeadphones(name) ? Glyphs.Headphones : Glyphs.Speaker;
 
     private void Tick()
     {

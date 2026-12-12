@@ -4,6 +4,31 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+## [0.5.0] - 2026-12-12
+
+### Added
+
+- **Help** menu in the tray menu: program version, an About box (short description, author, license, project page), user guide, project page on GitHub, download page of the latest version and the author's GitHub profile. The links open in the default browser only when clicked.
+- **Games > Find installed games automatically** (new `AutoDetectGames` setting, on by default). Turn it off to follow only the games you added yourself; no game library is read then.
+- **Games > Add a game from a file…** adds a program file as a game without starting it first.
+- **Games > Games you added (click to remove)** lists your own games and removes one with a click.
+- Games installed with GOG Galaxy and Ubisoft Connect are detected automatically (install folders from the registry).
+
+### Changed
+
+- `SteamVR`, `Soundpad` and `Lossless Scaling` are no longer counted as games (built-in folder exclusions). They keep running after a game closes, so the game-closed prompt never appeared.
+
+### Fixed
+
+- An unplugged or switched-off device (for example Bluetooth headphones) is no longer replaced by another device that has the same name. The name is only used when the stored device id no longer exists in Windows (driver reinstall).
+- A `settings.json` that is not valid JSON at startup is copied to `settings.json.invalid` before defaults are used; before, the app overwrote it with defaults and the hand-edited settings were lost.
+- The Epic Games manifests are read from `%ProgramData%` instead of a fixed `C:\ProgramData` path.
+- Games with an executable path longer than 1024 characters are detected.
+- The close delay no longer depends on the system clock, so a time change or time sync cannot shorten or stretch it.
+- The tray menu shows the headphones glyph for the device chosen as headphones even when its name does not say so.
+
 ## [0.4.0] - 2026-12-10
 
 ### Added

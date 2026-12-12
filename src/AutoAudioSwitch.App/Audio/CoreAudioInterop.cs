@@ -22,6 +22,7 @@ internal enum ERole
 internal static class DeviceState
 {
     public const uint Active = 0x00000001;
+    public const uint NotPresent = 0x00000004;
 }
 
 [StructLayout(LayoutKind.Sequential)]

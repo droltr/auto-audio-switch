@@ -67,6 +67,27 @@ public static class EpicLibrary
     }
 }
 
+/// <summary>Install folders that launchers keep in the registry (GOG Galaxy, Ubisoft Connect).</summary>
+public static class LauncherLibrary
+{
+    /// <summary>
+    /// The normalized install folder, or null when the value is missing or not a usable game folder: empty, relative
+    /// or a bare drive root (every program on that drive would count as a game).
+    /// </summary>
+    public static string? CleanInstallFolder(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return null;
+        }
+
+        string folder = PathText.Normalize(value.Trim().Trim('"'));
+        bool drivePath = folder.Length > 3 && char.IsAsciiLetter(folder[0]) && folder[1] == ':' && folder[2] == '\\';
+        bool uncPath = folder.StartsWith(@"\\", StringComparison.Ordinal) && folder.Length > 2;
+        return drivePath || uncPath ? folder : null;
+    }
+}
+
 /// <summary>OS-independent text operations on Windows paths.</summary>
 public static class PathText
 {

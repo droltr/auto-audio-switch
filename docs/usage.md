@@ -38,6 +38,9 @@ Right-click the tray icon to open the menu:
 | `Pause automatic switching` / `Otomatik geçişi duraklat` | Pauses or resumes automatic switching. While paused, running games do not trigger switches, and any open prompt is dismissed. |
 | `Games` / `Oyunlar` | Submenu for managing detected games and running apps. |
 | `Games > Add a running app as a game` / `Oyunlar > Çalışan uygulamayı oyun olarak ekle` | Lists up to 25 running windowed apps (excluding Windows system folders and already-matched games). Click an app to add its executable path to `ExtraGameExes`. |
+| `Games > Add a game from a file…` / `Oyunlar > Dosyadan oyun ekle…` | Opens a file dialog. The chosen program file is added to `ExtraGameExes`. |
+| `Games > Find installed games automatically` / `Oyunlar > Kurulu oyunları otomatik bul` | On by default. When off, only the games you added yourself are followed (`AutoDetectGames` is `false`) and no game library is read. |
+| `Games > Games you added (click to remove)` / `Oyunlar > Eklediğiniz oyunlar` | Lists your `ExtraGameExes` and `ExtraGameFolders` entries. Click one to remove it. |
 | `Games > Processes counted as games (click to ignore)` / `Oyunlar > Oyun sayılan süreçler (yok saymak için tıklayın)` | Shown only while games are running. Lists detected game processes; click one to add its path to `ExcludedExes`. |
 | `Settings` / `Ayarlar` | Submenu for device assignment and behavior. |
 | `Settings > Headphone device` / `Ayarlar > Kulaklık aygıtı` | Radio list to assign the headphone device (`HeadphoneId` / `HeadphoneName`). |
@@ -49,6 +52,7 @@ Right-click the tray icon to open the menu:
 | `Settings > Icon style` / `Ayarlar > Simge stili` | Choose the tray icon: `Simple (active device)` (`Sade (etkin aygıt)`), `Logo A`, `Logo B` or `Logo C`; sets `IconStyle` and applies at once. The logo styles show the active device in full white and the other one dimmed; a grey badge means automatic switching is paused. |
 | `Settings > Prompt position` / `Ayarlar > Soru penceresinin yeri` | Choose where the game-closed prompt appears: `Top right`, `Top left`, `Top centre`, `Bottom right`, `Bottom left`, `Bottom centre` (`Sağ üst`, `Sol üst`, `Üst orta`, `Sağ alt`, `Sol alt`, `Alt orta`); sets `PromptPosition` and applies at once. |
 | `Settings > Open log` / `Ayarlar > Günlüğü aç` | Opens `%AppData%\AutoAudioSwitch\log.txt` in your default editor. |
+| `Help` / `Yardım` | Shows the program version. `About AutoAudioSwitch` (`AutoAudioSwitch hakkında`) shows the version, a short description, the author, the license and the project page; `User guide` (`Kullanım kılavuzu`) opens this guide on GitHub. `Project page on GitHub` (`GitHub'da proje sayfası`), `Download the latest version` (`Son sürümü indir`) and the author entry open the public repository, its latest release and the author's GitHub profile in your default browser. |
 | `Exit` / `Çıkış` | Exits AutoAudioSwitch. |
 
 ## Saving and editing settings

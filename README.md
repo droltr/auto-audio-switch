@@ -10,7 +10,7 @@ A small Windows tray widget that switches the default audio output to headphones
 
 > **Status:** first public release series (0.2.x). The installer and the portable ZIP are built by this repository's release workflow on GitHub, with SHA-256 checksums and a signed build provenance attestation (see [Verifying a download](docs/installation.md#verifying-a-download)). The files are not code-signed.
 
-Contents: [Purpose](#purpose) | [Tested system](#tested-system) | [How it works](#how-it-works) | [Installation](#installation) | [Configuration](#configuration) | [Usage](#usage) | [Game detection](#game-detection) | [Testing](#testing) | [Building from source](#building-from-source) | [Documentation](#documentation) | [Contributing](#contributing) | [Security](#security) | [Privacy](#privacy) | [Acknowledgements](#acknowledgements) | [License](#license)
+Contents: [Purpose](#purpose) | [Tested system](#tested-system) | [How it works](#how-it-works) | [Installation](#installation) | [Configuration](#configuration) | [Usage](#usage) | [Game detection](#game-detection) | [Testing](#testing) | [Building from source](#building-from-source) | [Links](#links) | [Documentation](#documentation) | [Contributing](#contributing) | [Security](#security) | [Privacy](#privacy) | [Acknowledgements](#acknowledgements) | [License](#license)
 
 ## Purpose
 
@@ -33,7 +33,7 @@ Reference system used for the hand verification on 2026-12-10 (see [Testing](#te
 In short:
 
 1. AutoAudioSwitch sits in the notification area (next to the clock) and checks the running programs about once a second.
-2. A program counts as a game when its executable is inside a Steam, Epic Games or Xbox (`XboxGames`) library folder, or when you added it yourself from the tray menu.
+2. A program counts as a game when its executable is inside a Steam, Epic Games, GOG Galaxy, Ubisoft Connect or Xbox (`XboxGames`) library folder, or when you added it yourself from the tray menu.
 3. When a game starts, the app remembers the current output device and makes your headphones the Windows default output.
 4. The headphones stay active for as long as any game is running, also when the game is in the background or minimized.
 5. When the last game has closed (and stayed closed for a few seconds), a small window appears (top right by default) and asks where the sound should play. It never takes keyboard focus, and it closes by itself after 30 seconds, leaving the headphones active.
@@ -111,6 +111,7 @@ Settings are stored in `%AppData%\AutoAudioSwitch\settings.json`. Everything you
 | `ExtraGameFolders` | `[]` | Extra folders that are each treated as a single game. |
 | `ExcludedExes` | `[]` | Executables never treated as games (full path or bare file name). |
 | `ExcludedFolderNames` | `[]` | Folder names under a library root that are not games. |
+| `AutoDetectGames` | `true` | Find installed games automatically (Steam, Epic Games, GOG Galaxy, Ubisoft Connect, Xbox). With `false` only `ExtraGameExes` and `ExtraGameFolders` count as games, and no library is read. |
 | `CloseDebounceSeconds` | `3` | Seconds to wait after the last game process exits before showing the prompt (clamped to `0`..`300`). |
 | `PromptTimeoutSeconds` | `30` | Seconds the prompt waits for an answer before closing and leaving headphones active (clamped to `5`..`600`). |
 | `PollIntervalMs` | `1000` | Process scan interval in milliseconds (clamped to `500`..`30000`). |
@@ -136,6 +137,9 @@ The UI is available in English and Turkish. It follows the Windows display langu
   - **Pause automatic switching** (*Otomatik geçişi duraklat*): Pauses or resumes automatic game switching.
   - **Games** (*Oyunlar*):
     - **Add a running app as a game** (*Çalışan uygulamayı oyun olarak ekle*): Lists up to 25 running windowed applications (outside the Windows folder and not yet matched as games); click one to add it to `ExtraGameExes`.
+    - **Add a game from a file…** (*Dosyadan oyun ekle…*): Opens a file dialog; the chosen program file is added to `ExtraGameExes`.
+    - **Find installed games automatically** (*Kurulu oyunları otomatik bul*): On by default. Turn it off to follow only the games you added yourself (`AutoDetectGames`).
+    - **Games you added (click to remove)** (*Eklediğiniz oyunlar*): Lists the `ExtraGameExes` and `ExtraGameFolders` entries; click one to remove it.
     - **Processes counted as games (click to ignore)** (*Oyun sayılan süreçler (yok saymak için tıklayın)*): Shown when games are running; click a process to add it to `ExcludedExes`.
   - **Settings** (*Ayarlar*):
     - **Headphone device** (*Kulaklık aygıtı*): Choose the headphone device.
@@ -147,6 +151,7 @@ The UI is available in English and Turkish. It follows the Windows display langu
     - **Icon style** (*Simge stili*): Choose **Simple (active device)** (*Sade (etkin aygıt)*), **Logo A**, **Logo B** or **Logo C**; applies at once and sets `IconStyle`.
     - **Prompt position** (*Soru penceresinin yeri*): Choose **Top right**, **Top left**, **Top centre**, **Bottom right**, **Bottom left** or **Bottom centre** (*Sağ üst*, *Sol üst*, *Üst orta*, *Sağ alt*, *Sol alt*, *Alt orta*); applies at once and sets `PromptPosition`.
     - **Open log** (*Günlüğü aç*): Open `log.txt` in the default editor.
+  - **Help** (*Yardım*): Shows the program version. **About AutoAudioSwitch** (*AutoAudioSwitch hakkında*) opens a small box with the version, a short description, the author, the license and the project page. **User guide** (*Kullanım kılavuzu*), **Project page on GitHub** (*GitHub'da proje sayfası*), **Download the latest version** (*Son sürümü indir*) and the author entry open in your default browser.
   - **Exit** (*Çıkış*): Exit the application.
 - **Game-closed prompt:** Appears at the chosen `PromptPosition` (default top right) with title **Game closed** and subtitle **Where should the sound play?** (Turkish: *Oyun kapandı*, *Ses hangi aygıttan çıksın?*). It never takes keyboard focus. It offers up to 3 device buttons (starting with the pre-game device, then speakers, then other outputs) plus **Stay on headphones** (*Kulaklıkta kal*), and closes automatically after `PromptTimeoutSeconds` (default 30 seconds).
 
@@ -157,11 +162,12 @@ See [docs/usage.md](docs/usage.md) for a full walkthrough.
 A running process is treated as a game if it is not in the exclusion lists and matches one of the following:
 
 - Located under `steamapps\common\<game>` in any Steam library (Steam path from `HKCU\SOFTWARE\Valve\Steam` or, as a fallback, `HKLM\SOFTWARE\Valve\Steam` in the 32-bit registry view; further libraries from `libraryfolders.vdf`).
-- Located inside an Epic Games `InstallLocation` read from `C:\ProgramData\Epic\EpicGamesLauncher\Data\Manifests\*.item`.
+- Located inside an Epic Games `InstallLocation` read from `%ProgramData%\Epic\EpicGamesLauncher\Data\Manifests\*.item`.
+- Located inside a GOG Galaxy or Ubisoft Connect install folder read from the registry (32-bit view: `HKLM\SOFTWARE\GOG.com\Games\<id>\path`, `HKLM\SOFTWARE\Ubisoft\Launcher\Installs\<id>\InstallDir`).
 - Located under `<Drive>:\XboxGames\<game>` on any fixed drive.
 - Added manually via `ExtraGameExes` or `ExtraGameFolders`.
 
-Built-in exclusions ignore common non-game folders (`Steamworks Shared`, `Steam Controller Configs`, `wallpaper_engine`) and helper executables (`UnityCrashHandler64.exe`, `UnityCrashHandler32.exe`, `CrashReportClient.exe`, `CrashReporter.exe`, `vc_redist.x64.exe`, `vc_redist.x86.exe`, `DXSETUP.exe`).
+Built-in exclusions ignore common non-game folders (`Steamworks Shared`, `Steam Controller Configs`, `wallpaper_engine`, `SteamVR`, `Soundpad`, `Lossless Scaling`) and helper executables (`UnityCrashHandler64.exe`, `UnityCrashHandler32.exe`, `CrashReportClient.exe`, `CrashReporter.exe`, `vc_redist.x64.exe`, `vc_redist.x86.exe`, `DXSETUP.exe`).
 
 ## Testing
 
@@ -196,6 +202,14 @@ dotnet build src/AutoAudioSwitch.App/AutoAudioSwitch.App.csproj -c Release
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/build-installer.ps1
 ```
 
+## Links
+
+- Project page (source code and documentation): <https://github.com/droltr/auto-audio-switch>
+- Downloads (installer and portable ZIP): <https://github.com/droltr/auto-audio-switch/releases/latest>
+- Author: [droltr](https://github.com/droltr)
+
+The same links are in the tray menu under **Help** (*Yardım*).
+
 ## Documentation
 
 - [Installation guide](docs/installation.md)
@@ -214,7 +228,7 @@ See [SECURITY.md](SECURITY.md) for supported versions and how to report vulnerab
 
 ## Privacy
 
-- **No network access and no telemetry:** AutoAudioSwitch makes zero network calls. A text search of `src/` and `tools/` found no HTTP, socket, or telemetry APIs, and the two app projects have no NuGet package references.
+- **No network access and no telemetry:** AutoAudioSwitch makes zero network calls. The **Help** menu links only hand a fixed address to your default browser when you click one. A text search of `src/` and `tools/` found no HTTP, socket, or telemetry APIs, and the two app projects have no NuGet package references.
 - **Local storage only:** All state is stored locally in `%AppData%\AutoAudioSwitch\settings.json` and `%AppData%\AutoAudioSwitch\log.txt`, plus the optional logon entry in `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`.
 
 ## Acknowledgements

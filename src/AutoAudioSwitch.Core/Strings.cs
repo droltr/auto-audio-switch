@@ -24,6 +24,11 @@ public static class Strings
             ["exit"] = "Exit",
             ["games"] = "Games",
             ["add_running"] = "Add a running app as a game",
+            ["auto_detect"] = "Find installed games automatically",
+            ["add_from_file"] = "Add a game from a file…",
+            ["add_from_file_title"] = "Choose the game's program file",
+            ["file_filter_programs"] = "Programs",
+            ["added_games"] = "Games you added (click to remove)",
             ["loading"] = "Loading…",
             ["counted_processes"] = "Processes counted as games (click to ignore)",
             ["settings"] = "Settings",
@@ -51,6 +56,17 @@ public static class Strings
             ["pos_bottom-left"] = "Bottom left",
             ["pos_bottom-center"] = "Bottom centre",
             ["open_log"] = "Open log",
+            ["help"] = "Help",
+            ["help_about"] = "About AutoAudioSwitch",
+            ["help_guide"] = "User guide",
+            ["about_description"] = "Switches the sound to your headphones while a game is running and asks which device to use when the game closes.",
+            ["about_version"] = "Version {0}",
+            ["about_author"] = "Author: {0}",
+            ["about_license"] = "License: {0}",
+            ["about_project"] = "Project page: {0}",
+            ["help_project"] = "Project page on GitHub",
+            ["help_download"] = "Download the latest version",
+            ["help_author"] = "Author: {0} on GitHub",
             ["no_output_device"] = "No active output device",
             ["no_apps"] = "No app to add found",
             ["status_paused"] = "Automatic switching paused",
@@ -80,6 +96,11 @@ public static class Strings
             ["exit"] = "Çıkış",
             ["games"] = "Oyunlar",
             ["add_running"] = "Çalışan uygulamayı oyun olarak ekle",
+            ["auto_detect"] = "Kurulu oyunları otomatik bul",
+            ["add_from_file"] = "Dosyadan oyun ekle…",
+            ["add_from_file_title"] = "Oyunun program dosyasını seçin",
+            ["file_filter_programs"] = "Programlar",
+            ["added_games"] = "Eklediğiniz oyunlar (kaldırmak için tıklayın)",
             ["loading"] = "Yükleniyor…",
             ["counted_processes"] = "Oyun sayılan süreçler (yok saymak için tıklayın)",
             ["settings"] = "Ayarlar",
@@ -107,6 +128,17 @@ public static class Strings
             ["pos_bottom-left"] = "Sol alt",
             ["pos_bottom-center"] = "Alt orta",
             ["open_log"] = "Günlüğü aç",
+            ["help"] = "Yardım",
+            ["help_about"] = "AutoAudioSwitch hakkında",
+            ["help_guide"] = "Kullanım kılavuzu",
+            ["about_description"] = "Oyun çalışırken sesi kulaklığınıza geçirir, oyun kapanınca sesin hangi aygıttan çıkacağını sorar.",
+            ["about_version"] = "Sürüm {0}",
+            ["about_author"] = "Yazar: {0}",
+            ["about_license"] = "Lisans: {0}",
+            ["about_project"] = "Proje sayfası: {0}",
+            ["help_project"] = "GitHub'da proje sayfası",
+            ["help_download"] = "Son sürümü indir",
+            ["help_author"] = "Yazar: {0} (GitHub)",
             ["no_output_device"] = "Etkin çıkış aygıtı yok",
             ["no_apps"] = "Eklenecek uygulama bulunamadı",
             ["status_paused"] = "Otomatik geçiş duraklatıldı",
@@ -165,6 +197,11 @@ public static class Strings
     public static string Exit => T("exit");
     public static string Games => T("games");
     public static string AddRunning => T("add_running");
+    public static string AutoDetect => T("auto_detect");
+    public static string AddFromFile => T("add_from_file");
+    public static string AddFromFileTitle => T("add_from_file_title");
+    public static string FileFilterPrograms => T("file_filter_programs");
+    public static string AddedGames => T("added_games");
     public static string Loading => T("loading");
     public static string CountedProcesses => T("counted_processes");
     public static string Settings => T("settings");
@@ -183,6 +220,23 @@ public static class Strings
     public static string PromptPosition => T("prompt_position");
     public static string PromptPositionName(string position) => T("pos_" + PromptPositions.Normalize(position));
     public static string OpenLog => T("open_log");
+    public static string Help => T("help");
+    public static string HelpAbout => T("help_about");
+    public static string HelpGuide => T("help_guide");
+
+    /// <summary>Text of the About box: name and version, what the program does, author, license and project page.</summary>
+    public static string AboutText(string version) => string.Join(
+        Environment.NewLine,
+        AppLinks.ProductName + " - " + F("about_version", version),
+        "",
+        T("about_description"),
+        "",
+        F("about_author", AppLinks.Author + " (" + AppLinks.AuthorProfile + ")"),
+        F("about_license", AppLinks.License),
+        F("about_project", AppLinks.Repository));
+    public static string HelpProject => T("help_project");
+    public static string HelpDownload => T("help_download");
+    public static string HelpAuthor(string author) => F("help_author", author);
     public static string NoOutputDevice => T("no_output_device");
     public static string NoApps => T("no_apps");
     public static string StatusPaused => T("status_paused");

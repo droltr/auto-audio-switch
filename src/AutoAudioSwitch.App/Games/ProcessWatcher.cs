@@ -99,6 +99,7 @@ internal sealed class ProcessWatcher
 internal static class ProcessPath
 {
     private const uint ProcessQueryLimitedInformation = 0x1000;
+    private const int ErrorInsufficientBuffer = 122;
 
     /// <summary>Returns the full executable path of the process, or null when it cannot be read.</summary>
     public static string? TryGet(uint processId)
@@ -111,14 +112,23 @@ internal static class ProcessPath
 
         try
         {
-            var buffer = new char[1024];
-            uint size = (uint)buffer.Length;
-            if (!NativeMethods.QueryFullProcessImageNameW(handle, 0, buffer, ref size) || size == 0)
+            // Most paths fit the small buffer; a long path (up to the 32,767 character limit) gets a second try.
+            foreach (int capacity in new[] { 1024, 32768 })
             {
-                return null;
+                var buffer = new char[capacity];
+                uint size = (uint)buffer.Length;
+                if (NativeMethods.QueryFullProcessImageNameW(handle, 0, buffer, ref size))
+                {
+                    return size == 0 ? null : new string(buffer, 0, (int)size);
+                }
+
+                if (Marshal.GetLastWin32Error() != ErrorInsufficientBuffer)
+                {
+                    return null;
+                }
             }
 
-            return new string(buffer, 0, (int)size);
+            return null;
         }
         finally
         {

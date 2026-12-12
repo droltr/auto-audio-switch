@@ -19,7 +19,7 @@ Windows Core Audio identifies each playback endpoint by a string ID (`MMDevice.G
 To survive ID changes, `AppSettings` stores both the ID and the friendly name (`HeadphoneId` + `HeadphoneName`, `SpeakerId` + `SpeakerName`). When `TrayContext.ResolveDevices()` runs (at startup and on audio device change events):
 
 1. If the stored `Id` is found among active output devices, it keeps that `Id` and updates the stored `Name` if the friendly name changed.
-2. If the stored `Id` is **not** found, it searches active output devices for an exact match on the stored `Name`. If **exactly one** active device has that name, it updates the stored `Id` to the new ID, saves `settings.json`, and logs `Device id changed; matched by name: <name>`.
+2. If the stored `Id` is **not** among the active devices but Windows still knows it (the device is unplugged, switched off or disabled), nothing changes: the device is only away. If Windows no longer knows the `Id` at all (for example after a driver reinstall), it searches active output devices for an exact match on the stored `Name`. If **exactly one** active device has that name, it updates the stored `Id` to the new ID, saves `settings.json`, and logs `Device id changed; matched by name: <name>`. (A Bluetooth device that was paired again can get a new ID while Windows keeps the old one as unplugged; choose it again in the tray menu then.)
 3. If `Id` is `null` (for example on first run, or after you cleared it), it looks for active devices whose name contains any hint:
    - Headphone hints: `kulakl`, `headphone`, `headset`, `earphone`
    - Speaker hints: `hoparl`, `speaker`

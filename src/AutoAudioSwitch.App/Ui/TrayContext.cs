@@ -16,9 +16,6 @@ internal sealed class TrayContext : ApplicationContext, IUserPrompt, INotifier
     /// <summary>Created by the installer next to the executable; absent in the portable build.</summary>
     private const string InstallerMarkerFile = "installed.marker";
 
-    private static readonly string[] HeadphoneHints = { "kulakl", "headphone", "headset", "earphone" };
-    private static readonly string[] SpeakerHints = { "hoparl", "speaker" };
-
     private readonly string _settingsPath = Path.Combine(Log.DataFolder, "settings.json");
     private readonly Control _ui = new();
     private readonly NotifyIcon _tray = new();
@@ -45,6 +42,8 @@ internal sealed class TrayContext : ApplicationContext, IUserPrompt, INotifier
     private bool _iconLight;
     private string _iconStyle = IconStyles.Simple;
     private bool _iconPaused;
+
+    private bool _aboutOpen;
     private int _iconSize;
     private int _pollCount;
 
@@ -259,7 +258,7 @@ internal sealed class TrayContext : ApplicationContext, IUserPrompt, INotifier
     {
         _games = _watcher.Scan(_matcher);
         var keys = _games.Select(g => g.Game.Key).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
-        _controller.Update(keys, DateTime.UtcNow);
+        _controller.Update(keys, MonotonicNow());
 
         if (++_pollCount % LibraryRefreshPolls == 0)
         {
@@ -354,50 +353,22 @@ internal sealed class TrayContext : ApplicationContext, IUserPrompt, INotifier
     private void ResolveDevices()
     {
         bool changed = false;
+        List<DeviceInfo> active = _devices.Select(d => new DeviceInfo(d.Id, d.Name)).ToList();
 
-        (string? Id, string? Name) Fix(string? id, string? name, string[] hints)
+        (string? Id, string? Name) Fix(string? id, string? name, IReadOnlyList<string> hints)
         {
-            if (!string.IsNullOrEmpty(id))
+            ResolvedDevice resolved = DeviceResolver.Resolve(id, name, active, hints, _audio.Exists);
+            if (resolved.RematchedByName)
             {
-                AudioDevice? byId = _devices.FirstOrDefault(d => Same(d.Id, id));
-                if (byId is not null)
-                {
-                    if (byId.Name != name)
-                    {
-                        changed = true;
-                    }
-
-                    return (byId.Id, byId.Name);
-                }
-
-                if (name is not null)
-                {
-                    List<AudioDevice> byName = _devices.Where(d => d.Name == name).ToList();
-                    if (byName.Count == 1)
-                    {
-                        changed = true;
-                        Log.Write("Device id changed; matched by name: " + name);
-                        return (byName[0].Id, byName[0].Name);
-                    }
-                }
-
-                return (id, name);
+                Log.Write("Device id changed; matched by name: " + resolved.Name);
             }
 
-            List<AudioDevice> guesses = _devices
-                .Where(d => hints.Any(h => d.Name.Contains(h, StringComparison.OrdinalIgnoreCase)))
-                .ToList();
-            if (guesses.Count == 1)
-            {
-                changed = true;
-                return (guesses[0].Id, guesses[0].Name);
-            }
-
-            return (null, null);
+            changed |= resolved.Changed;
+            return (resolved.Id, resolved.Name);
         }
 
-        (_settings.HeadphoneId, _settings.HeadphoneName) = Fix(_settings.HeadphoneId, _settings.HeadphoneName, HeadphoneHints);
-        (_settings.SpeakerId, _settings.SpeakerName) = Fix(_settings.SpeakerId, _settings.SpeakerName, SpeakerHints);
+        (_settings.HeadphoneId, _settings.HeadphoneName) = Fix(_settings.HeadphoneId, _settings.HeadphoneName, DeviceHints.Headphone);
+        (_settings.SpeakerId, _settings.SpeakerName) = Fix(_settings.SpeakerId, _settings.SpeakerName, DeviceHints.Speaker);
 
         if (Same(_settings.SpeakerId, _settings.HeadphoneId))
         {
@@ -445,12 +416,15 @@ internal sealed class TrayContext : ApplicationContext, IUserPrompt, INotifier
                 .Select(g => g.First())
                 .Select(p => (Path.GetFileName(p.Path) + "  (" + p.Game.Name + ")", p.Path))
                 .ToList(),
+            AutoDetectGames = _settings.AutoDetectGames,
+            AddedGames = _settings.ExtraGameExes.Concat(_settings.ExtraGameFolders).ToList(),
             DelaySeconds = _settings.CloseDebounceSeconds,
             SwitchCommunicationsRole = _settings.SwitchCommunicationsRole,
             Autostart = Autostart.IsEnabled(),
             Language = _settings.Language,
             IconStyle = _settings.IconStyle,
             PromptPosition = _settings.PromptPosition,
+            Version = AppInfo.Version,
         };
 
         // The theme owns the menu font: build with the new theme first (the old items are disposed and the
@@ -513,6 +487,20 @@ internal sealed class TrayContext : ApplicationContext, IUserPrompt, INotifier
 
             SettingsChanged();
         }),
+        SetAutoDetectGames = value => Guard("automatic game detection", () =>
+        {
+            _settings.AutoDetectGames = value;
+            SettingsChanged();
+        }),
+
+        // Deferred so the tray menu is closed before the file dialog opens.
+        AddGameFromFile = () => PostToUi(() => Guard("add game from file", AddGameFromFile)),
+        RemoveAddedGame = entry => Guard("remove game", () =>
+        {
+            _settings.ExtraGameExes.RemoveAll(e => string.Equals(e, entry, StringComparison.OrdinalIgnoreCase));
+            _settings.ExtraGameFolders.RemoveAll(e => string.Equals(e, entry, StringComparison.OrdinalIgnoreCase));
+            SettingsChanged();
+        }),
         SetDelay = seconds => Guard("close delay", () =>
         {
             _settings.CloseDebounceSeconds = seconds;
@@ -550,8 +538,53 @@ internal sealed class TrayContext : ApplicationContext, IUserPrompt, INotifier
             PostToUi(() => Guard("menu", BuildMenu));
         }),
         OpenLog = () => Guard("open log", () => OpenFile(Log.FilePath)),
+        OpenLink = url => Guard("open link", () => OpenLink(url)),
+
+        // Deferred so the tray menu is closed before the box opens.
+        ShowAbout = () => PostToUi(() => Guard("about", ShowAbout)),
         Exit = () => Guard("exit", ExitThread),
     };
+
+    /// <summary>Shows the About box. Only opened from the tray menu, by the user; a second click does not stack boxes.</summary>
+    private void ShowAbout()
+    {
+        if (_aboutOpen)
+        {
+            return;
+        }
+
+        _aboutOpen = true;
+        try
+        {
+            MessageBox.Show(
+                Strings.AboutText(AppInfo.Version),
+                Strings.HelpAbout,
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information);
+        }
+        finally
+        {
+            _aboutOpen = false;
+        }
+    }
+
+    /// <summary>Asks for a program file and adds it as a game. Only opened from the tray menu, by the user.</summary>
+    private void AddGameFromFile()
+    {
+        using var dialog = new OpenFileDialog
+        {
+            Title = Strings.AddFromFileTitle,
+            Filter = Strings.FileFilterPrograms + " (*.exe)|*.exe",
+            CheckFileExists = true,
+            Multiselect = false,
+        };
+        if (dialog.ShowDialog() != DialogResult.OK || string.IsNullOrWhiteSpace(dialog.FileName))
+        {
+            return;
+        }
+
+        _menuActions.AddGame(dialog.FileName);
+    }
 
     /// <summary>Running apps with a window that are not games yet, for "add as game".</summary>
     private List<(string Label, string Path)> RunningApps()
@@ -714,6 +747,17 @@ internal sealed class TrayContext : ApplicationContext, IUserPrompt, INotifier
         }
     }
 
+    /// <summary>Opens a Help menu address in the default browser. Only called from a menu click.</summary>
+    private static void OpenLink(string url)
+    {
+        if (!AppLinks.IsKnown(url))
+        {
+            return;
+        }
+
+        using Process? started = Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
+    }
+
     private static void OpenFile(string path)
     {
         if (!File.Exists(path))
@@ -723,6 +767,12 @@ internal sealed class TrayContext : ApplicationContext, IUserPrompt, INotifier
 
         using Process? started = Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
     }
+
+    /// <summary>
+    /// A clock for the close delay that never jumps: it counts milliseconds since Windows started, so changing the
+    /// system time (manually or by time sync) cannot shorten or stretch the delay.
+    /// </summary>
+    private static DateTime MonotonicNow() => DateTime.UnixEpoch.AddMilliseconds(Environment.TickCount64);
 
     private static void Guard(string what, Action action)
     {

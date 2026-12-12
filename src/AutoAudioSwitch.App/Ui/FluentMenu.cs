@@ -19,6 +19,7 @@ internal static class Glyphs
     public const string Pause = "";
     public const string Game = "";
     public const string Settings = "";
+    public const string Help = "\uE897";
     public const string Power = "";
     public const string Check = "";
     public const string Chevron = "";

@@ -23,6 +23,12 @@ internal sealed class MenuModel
     /// <summary>Processes counted as games: label to show and full path.</summary>
     public List<(string Label, string Path)> GameProcesses { get; init; } = new();
 
+    /// <summary>The AutoDetectGames setting: installed games are found automatically.</summary>
+    public bool AutoDetectGames { get; init; } = true;
+
+    /// <summary>The user's own games: ExtraGameExes and ExtraGameFolders entries as stored.</summary>
+    public List<string> AddedGames { get; init; } = new();
+
     public int DelaySeconds { get; init; }
 
     public bool SwitchCommunicationsRole { get; init; }
@@ -37,6 +43,9 @@ internal sealed class MenuModel
 
     /// <summary>The PromptPosition setting, for example "top-right".</summary>
     public string PromptPosition { get; init; } = PromptPositions.TopRight;
+
+    /// <summary>Program version shown in the Help menu, for example "0.4.0".</summary>
+    public string Version { get; init; } = "";
 }
 
 /// <summary>What the menu items do. Every member defaults to doing nothing.</summary>
@@ -57,6 +66,14 @@ internal sealed class MenuActions
 
     public Action<string> IgnoreProcess { get; init; } = _ => { };
 
+    public Action<bool> SetAutoDetectGames { get; init; } = _ => { };
+
+    /// <summary>Lets the user pick a program file and adds it as a game.</summary>
+    public Action AddGameFromFile { get; init; } = () => { };
+
+    /// <summary>Removes an entry the user added (an ExtraGameExes or ExtraGameFolders value).</summary>
+    public Action<string> RemoveAddedGame { get; init; } = _ => { };
+
     public Action<int> SetDelay { get; init; } = _ => { };
 
     public Action<bool> SetCommunications { get; init; } = _ => { };
@@ -72,14 +89,18 @@ internal sealed class MenuActions
 
     public Action OpenLog { get; init; } = () => { };
 
+    /// <summary>Shows the About box: version, what the program does, author, license and project page.</summary>
+    public Action ShowAbout { get; init; } = () => { };
+
+    /// <summary>Opens one of the <see cref="AppLinks"/> addresses in the default browser.</summary>
+    public Action<string> OpenLink { get; init; } = _ => { };
+
     public Action Exit { get; init; } = () => { };
 }
 
 /// <summary>Builds the Windows 11 style tray menu.</summary>
 internal static class TrayMenu
 {
-    private static readonly string[] HeadphoneHints = { "kulakl", "headphone", "headset", "earphone" };
-
     /// <summary>Delay choices of the prompt delay submenu, in seconds.</summary>
     private static readonly int[] DelayChoices = { 1, 3, 5, 10 };
 
@@ -96,7 +117,7 @@ internal static class TrayMenu
         foreach (AudioDevice device in model.Devices)
         {
             AudioDevice captured = device;
-            var item = new FluentItem(Escape(device.Name), theme, dpi, DeviceGlyph(device.Name), MarkKind.Radio)
+            var item = new FluentItem(Escape(device.Name), theme, dpi, DeviceGlyph(device, model), MarkKind.Radio)
             {
                 Checked = Same(device.Id, model.CurrentId),
             };
@@ -115,6 +136,7 @@ internal static class TrayMenu
 
         menu.Items.Add(GamesMenu(model, actions, theme, dpi));
         menu.Items.Add(SettingsMenu(model, actions, theme, dpi));
+        menu.Items.Add(HelpMenu(model, actions, theme, dpi));
         menu.Items.Add(new ToolStripSeparator());
 
         var exit = new FluentItem(Strings.Exit, theme, dpi, Glyphs.Power);
@@ -202,6 +224,27 @@ internal static class TrayMenu
         add.DropDownItems.Add(new FluentItem(Strings.Loading, theme, dpi) { Enabled = false });
         add.DropDownOpening += (_, _) => FillRunningApps(add, actions, theme, dpi);
         games.DropDownItems.Add(add);
+        games.DropDownItems.Add(Command(Strings.AddFromFile, actions.AddGameFromFile, theme, dpi));
+
+        var detect = new FluentItem(Strings.AutoDetect, theme, dpi, mark: MarkKind.Check)
+        {
+            Checked = model.AutoDetectGames,
+        };
+        detect.Click += (_, _) => actions.SetAutoDetectGames(!model.AutoDetectGames);
+        games.DropDownItems.Add(detect);
+
+        if (model.AddedGames.Count > 0)
+        {
+            games.DropDownItems.Add(new ToolStripSeparator());
+            games.DropDownItems.Add(new FluentItem(Strings.AddedGames, theme, dpi) { Enabled = false });
+            foreach (string entry in model.AddedGames)
+            {
+                string captured = entry;
+                var item = new FluentItem(Escape(PathText.FileName(entry)), theme, dpi) { ToolTipText = entry };
+                item.Click += (_, _) => actions.RemoveAddedGame(captured);
+                games.DropDownItems.Add(item);
+            }
+        }
 
         if (model.GameProcesses.Count > 0)
         {
@@ -263,6 +306,30 @@ internal static class TrayMenu
         settings.DropDownItems.Add(Command(Strings.OpenLog, actions.OpenLog, theme, dpi));
         Equalize(settings.DropDown, 280);
         return settings;
+    }
+
+    private static FluentItem HelpMenu(MenuModel model, MenuActions actions, Theme theme, int dpi)
+    {
+        var help = new FluentItem(Strings.Help, theme, dpi, Glyphs.Help);
+        Style(help.DropDown, theme, 260);
+
+        string title = model.Version.Length > 0 ? AppLinks.ProductName + " " + model.Version : AppLinks.ProductName;
+        help.DropDownItems.Add(new FluentItem(title, theme, dpi) { Enabled = false });
+        help.DropDownItems.Add(new ToolStripSeparator());
+        help.DropDownItems.Add(Command(Strings.HelpAbout, actions.ShowAbout, theme, dpi));
+        help.DropDownItems.Add(Link(Strings.HelpGuide, AppLinks.UserGuide, actions, theme, dpi));
+        help.DropDownItems.Add(Link(Strings.HelpProject, AppLinks.Repository, actions, theme, dpi));
+        help.DropDownItems.Add(Link(Strings.HelpDownload, AppLinks.LatestRelease, actions, theme, dpi));
+        help.DropDownItems.Add(Link(Strings.HelpAuthor(AppLinks.Author), AppLinks.AuthorProfile, actions, theme, dpi));
+        Equalize(help.DropDown, 260);
+        return help;
+    }
+
+    private static FluentItem Link(string title, string url, MenuActions actions, Theme theme, int dpi)
+    {
+        var item = new FluentItem(title, theme, dpi) { ToolTipText = url };
+        item.Click += (_, _) => actions.OpenLink(url);
+        return item;
     }
 
     private static FluentItem LanguageMenu(MenuModel model, MenuActions actions, Theme theme, int dpi)
@@ -380,8 +447,11 @@ internal static class TrayMenu
         Equalize(parent.DropDown, 280);
     }
 
-    private static string DeviceGlyph(string name) =>
-        HeadphoneHints.Any(h => name.Contains(h, StringComparison.OrdinalIgnoreCase)) ? Glyphs.Headphones : Glyphs.Speaker;
+    /// <summary>The assigned headphones and speakers get their own glyph; other devices are judged by their name.</summary>
+    private static string DeviceGlyph(AudioDevice device, MenuModel model) =>
+        Same(device.Id, model.HeadphoneId) ? Glyphs.Headphones :
+        Same(device.Id, model.SpeakerId) ? Glyphs.Speaker :
+        DeviceHints.LooksLikeHeadphones(device.Name) ? Glyphs.Headphones : Glyphs.Speaker;
 
     private static bool Same(string? a, string? b) =>
         a is not null && b is not null && string.Equals(a, b, StringComparison.OrdinalIgnoreCase);

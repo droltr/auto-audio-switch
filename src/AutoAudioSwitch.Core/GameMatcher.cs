@@ -13,6 +13,9 @@ public sealed class GameMatcher
         "Steamworks Shared",
         "Steam Controller Configs",
         "wallpaper_engine",
+        "SteamVR",
+        "Soundpad",
+        "Lossless Scaling",
     };
 
     /// <summary>Known helpers that run from a game folder but are not the game.</summary>
@@ -55,6 +58,26 @@ public sealed class GameMatcher
                 _excludeFolderNames.Add(name.Trim());
             }
         }
+    }
+
+    /// <summary>
+    /// The matcher for these settings. The detected libraries are used only while
+    /// <see cref="AppSettings.AutoDetectGames"/> is on; the user's own games, folders and exclusions always apply.
+    /// </summary>
+    /// <param name="detectedLibraryRoots">Library roots found on this PC (Steam, Xbox).</param>
+    /// <param name="detectedGameFolders">Single-game folders found on this PC (Epic Games, GOG, Ubisoft Connect).</param>
+    public static GameMatcher FromSettings(
+        AppSettings settings,
+        IEnumerable<string> detectedLibraryRoots,
+        IEnumerable<string> detectedGameFolders)
+    {
+        bool detect = settings.AutoDetectGames;
+        return new GameMatcher(
+            detect ? detectedLibraryRoots : Array.Empty<string>(),
+            detect ? settings.ExtraGameFolders.Concat(detectedGameFolders) : settings.ExtraGameFolders,
+            settings.ExtraGameExes,
+            settings.ExcludedExes,
+            settings.ExcludedFolderNames);
     }
 
     public GameMatch? Match(string? exePath)

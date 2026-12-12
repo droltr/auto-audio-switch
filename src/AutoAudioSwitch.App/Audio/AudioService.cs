@@ -106,6 +106,27 @@ internal sealed class AudioService : IAudioController, IDisposable
         }
     }
 
+    /// <summary>
+    /// Whether Windows still knows this endpoint id, even when the device is unplugged or disabled right now.
+    /// False once the endpoint is gone (for example after a driver reinstall gave the device a new id).
+    /// </summary>
+    public bool Exists(string deviceId)
+    {
+        if (_enumerator.GetDevice(deviceId, out IMMDevice device) < 0 || device is null)
+        {
+            return false;
+        }
+
+        try
+        {
+            return device.GetState(out uint state) >= 0 && state != DeviceState.NotPresent;
+        }
+        finally
+        {
+            Marshal.ReleaseComObject(device);
+        }
+    }
+
     public bool SetDefaultOutput(string deviceId)
     {
         try

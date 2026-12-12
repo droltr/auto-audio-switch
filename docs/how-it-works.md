@@ -4,10 +4,10 @@
 
 1. **Startup (`Program.cs`, `TrayContext.cs`):**
    - Acquires a single-instance mutex (`Local\AutoAudioSwitch.SingleInstance`). If another instance is already running, the new process exits immediately.
-   - Loads `%AppData%\AutoAudioSwitch\settings.json` via `SettingsStore.Load` (invalid JSON or unreadable files fall back to defaults; numeric settings are clamped). Every menu change is saved at once. While running, the app watches the settings file (`FileSystemWatcher`, debounced about 500 ms) and applies a hand edit silently, with one log line; its own writes are ignored, and an empty or invalid file keeps the current settings.
+   - Loads `%AppData%\AutoAudioSwitch\settings.json` via `SettingsStore.Load` (invalid JSON or unreadable files fall back to defaults, and an invalid file is first copied to `settings.json.invalid` so it is not lost; numeric settings are clamped). Every menu change is saved at once. While running, the app watches the settings file (`FileSystemWatcher`, debounced about 500 ms) and applies a hand edit silently, with one log line; its own writes are ignored, and an empty or invalid file keeps the current settings.
    - Initializes `AudioService` (Core Audio `IMMDeviceEnumerator` + `IMMNotificationClient`), `SwitchController`, and `LibraryScanner.BuildMatcher`.
    - Before the UI starts, `Autostart.RefreshPath()` rewrites an existing autostart entry that points to another executable.
-   - Resolves configured device IDs (matching by name if an endpoint ID changed), guesses unset headphones/speakers by name, and on first run enables autostart (portable copy only; an installed copy, marked by `installed.marker` next to the executable, leaves that choice to the installer).
+   - Resolves configured device IDs (matching by name if an endpoint ID no longer exists), guesses unset headphones/speakers by name, and on first run enables autostart (portable copy only; an installed copy, marked by `installed.marker` next to the executable, leaves that choice to the installer).
 2. **Polling (`_pollTimer`):**
    - Runs every `PollIntervalMs` milliseconds (default `1000` ms).
    - `ProcessWatcher.Scan` enumerates running PIDs and resolves executable paths for newly seen processes (plus re-checking known game PIDs on every scan to handle Windows PID reuse).
@@ -39,10 +39,12 @@
 
 1. **Exclusions win first:** If the full path or file name matches `ExcludedExes` or `DefaultExcludedExeNames` (`UnityCrashHandler64.exe`, `UnityCrashHandler32.exe`, `CrashReportClient.exe`, `CrashReporter.exe`, `vc_redist.x64.exe`, `vc_redist.x86.exe`, `DXSETUP.exe`), return `null`.
 2. **User includes:** If the full path or file name matches `ExtraGameExes`, return a match keyed by the full path.
-3. **Single-game folders:** If the path is under an Epic `InstallLocation` or an `ExtraGameFolders` entry, return a match keyed by that folder.
-4. **Library roots:** If the path is under a Steam `steamapps\common` folder or a `<Drive>:\XboxGames` folder, take the immediate subfolder name as the game folder. Steam's own folder is always a library root, plus the libraries listed in `config\libraryfolders.vdf` (or `steamapps\libraryfolders.vdf` if that is missing). If that folder name is in `ExcludedFolderNames` or `DefaultExcludedFolderNames` (`Steamworks Shared`, `Steam Controller Configs`, `wallpaper_engine`), return `null`; otherwise return a match keyed by `<root>\<gameFolder>`. (Files sitting directly in a root without a subfolder are ignored.)
+3. **Single-game folders:** If the path is under an Epic `InstallLocation`, a GOG Galaxy or Ubisoft Connect install folder (registry, 32-bit view: `HKLM\SOFTWARE\GOG.com\Games\<id>\path`, `HKLM\SOFTWARE\Ubisoft\Launcher\Installs\<id>\InstallDir`) or an `ExtraGameFolders` entry, return a match keyed by that folder.
+4. **Library roots:** If the path is under a Steam `steamapps\common` folder or a `<Drive>:\XboxGames` folder, take the immediate subfolder name as the game folder. Steam's own folder is always a library root, plus the libraries listed in `config\libraryfolders.vdf` (or `steamapps\libraryfolders.vdf` if that is missing). If that folder name is in `ExcludedFolderNames` or `DefaultExcludedFolderNames` (`Steamworks Shared`, `Steam Controller Configs`, `wallpaper_engine`, `SteamVR`, `Soundpad`, `Lossless Scaling`), return `null`; otherwise return a match keyed by `<root>\<gameFolder>`. (Files sitting directly in a root without a subfolder are ignored.)
 
-Because all processes under the same game folder share the same `Key`, a launcher handing off to a game binary inside the same library game folder does not trigger a false exit. (`ExcludedFolderNames` applies only to library roots, not to Epic or `ExtraGameFolders` folders.)
+With `AutoDetectGames` set to `false`, steps 3 and 4 use only the `ExtraGameFolders` entries: no Steam, Epic, GOG, Ubisoft or Xbox library is read, so only the user's own games count (the exclusions of step 1 still apply).
+
+Because all processes under the same game folder share the same `Key`, a launcher handing off to a game binary inside the same library game folder does not trigger a false exit. (`ExcludedFolderNames` applies only to library roots, not to Epic, GOG, Ubisoft or `ExtraGameFolders` folders.)
 
 ## Undocumented `IPolicyConfig` interface and risk
 

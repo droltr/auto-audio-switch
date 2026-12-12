@@ -16,9 +16,10 @@ You can open it directly from the tray menu: **Settings > Open log** (*Ayarlar >
 2. **Add the running app manually:** If the game has a visible window, open **Games > Add a running app as a game** (*Oyunlar > Çalışan uygulamayı oyun olarak ekle*) and click the game process. This adds its executable path to `ExtraGameExes`.
 3. **Check library locations:** Automatic detection checks:
    - Steam libraries from `HKCU\SOFTWARE\Valve\Steam` (fallback: `HKLM\SOFTWARE\Valve\Steam`, 32-bit view) and `libraryfolders.vdf` (`steamapps\common\<game>`).
-   - Epic Games manifests in `C:\ProgramData\Epic\EpicGamesLauncher\Data\Manifests\*.item`.
+   - Epic Games manifests in `%ProgramData%\Epic\EpicGamesLauncher\Data\Manifests\*.item`.
+   - GOG Galaxy and Ubisoft Connect install folders from the registry (`HKLM\SOFTWARE\GOG.com\Games\<id>\path`, `HKLM\SOFTWARE\Ubisoft\Launcher\Installs\<id>\InstallDir`, 32-bit view).
    - `<Drive>:\XboxGames\<game>` on fixed drives.
-   If your game is in a custom folder (GOG, standalone, etc.), add the folder to `ExtraGameFolders` or the executable to `ExtraGameExes` in `settings.json`, and save the file; the app applies it automatically.
+   If your game is in a custom folder (EA app, Battle.net, standalone, etc.), add the folder to `ExtraGameFolders` or the executable to `ExtraGameExes` in `settings.json`, and save the file; the app applies it automatically.
 4. **Kernel anti-cheat or elevated processes:** AutoAudioSwitch runs without administrator rights and reads process paths using `PROCESS_QUERY_LIMITED_INFORMATION`. Games protected by kernel anti-cheat or running with restricted access may return no path and cannot be detected (this scenario is untested).
 
 ## Tray icon is hidden in the overflow area
